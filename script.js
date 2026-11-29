@@ -58,9 +58,9 @@ themeButton.addEventListener("click", handleThemeClick);
 const menuButton = document.querySelector("#menuButton");
 const headerNav = document.querySelector("#header-nav");
 
-/* 메뉴 열기 및 닫기 */
-function handleMenuClick() {
-    const isOpen = headerNav.classList.toggle("is-open");
+/* 공통 메뉴 상태 변경 */
+function setMenuOpen(isOpen) {
+    headerNav.classList.toggle("is-open", isOpen);
 
     menuButton.setAttribute("aria-expanded", String(isOpen));
     menuButton.setAttribute("aria-label", isOpen ? "메뉴 닫기" : "메뉴 열기");
@@ -71,7 +71,23 @@ function handleMenuClick() {
     menuIcon.textContent = isOpen ? "✕" : "☰";
 }
 
+/* 메뉴 열기 및 닫기 */
+function handleMenuClick() {
+    const isOpen = headerNav.classList.contains("is-open");
+    setMenuOpen(!isOpen);
+}
+
 menuButton.addEventListener("click", handleMenuClick);
+
+/* Esc 키로 메뉴 닫기 및 초점 복귀 */
+document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape" || !headerNav.classList.contains("is-open")) return;
+    if (document.querySelector("dialog[open]")) return;
+
+    event.preventDefault();
+    setMenuOpen(false);
+    menuButton.focus();
+});
 
 /* 메뉴 선택 후 자동 닫기 */
 const headerLinks = document.querySelectorAll(".header-nav a");
@@ -215,23 +231,14 @@ updateActiveMenu();
 /* 메뉴 선택 후 모바일 메뉴 닫기 */
 headerLinks.forEach(function (link) {
     link.addEventListener("click", function () {
-        headerNav.classList.remove("is-open");
-
-        menuButton.setAttribute("aria-expanded", "false");
-        menuButton.setAttribute("aria-label", "메뉴 열기");
-        menuButton.querySelector(".menu-icon").textContent = "☰";
-        menuButton.querySelector(".menu-text").textContent = "메뉴";
+        setMenuOpen(false);
     });
 });
 
 /* PC 화면으로 변경하면 메뉴 상태 초기화 */
 window.addEventListener("resize", function () {
     if (window.innerWidth > 1024) {
-        headerNav.classList.remove("is-open");
-        menuButton.setAttribute("aria-expanded", "false");
-        menuButton.setAttribute("aria-label", "메뉴 열기");
-        menuButton.querySelector(".menu-icon").textContent = "☰";
-        menuButton.querySelector(".menu-text").textContent = "메뉴";
+        setMenuOpen(false);
     }
 });
 
