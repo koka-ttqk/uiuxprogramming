@@ -637,6 +637,41 @@ function loadSavedSettings() {
     renderSavedSettings();
 }
 
+/* 학습 설정 카드 하나 생성 */
+function createSavedSettingCard(setting) {
+    const card = document.createElement("article");
+    card.className = "saved-setting-card";
+
+    const title = document.createElement("h3");
+    title.textContent = setting.title;
+
+    const description = document.createElement("p");
+    description.textContent =
+        setting.level + " · " + setting.count +
+        "개 · 예문 학습 " +
+        (setting.example ? "포함" : "미포함");
+
+    const actions = document.createElement("div");
+    actions.className = "saved-setting-actions";
+
+    const startButton = document.createElement("button");
+    startButton.type = "button";
+    startButton.textContent = "이 설정으로 학습하기";
+    startButton.dataset.action = "start";
+    startButton.dataset.id = setting.id;
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "삭제";
+    deleteButton.className = "delete-setting button-muted";
+    deleteButton.dataset.action = "delete";
+    deleteButton.dataset.id = setting.id;
+
+    actions.append(startButton, deleteButton);
+    card.append(title, description, actions);
+    return card;
+}
+
 /* 저장한 학습 설정 카드 표시 */
 function renderSavedSettings() {
     savedSettingsList.replaceChildren();
@@ -663,60 +698,62 @@ function renderSavedSettings() {
     settingsEmptyMessage.hidden = filteredSettings.length > 0;
 
     filteredSettings.forEach(function (setting) {
-        const card = document.createElement("article");
-        card.className = "saved-setting-card";
-
-        const title = document.createElement("h3");
-        title.textContent = setting.title;
-
-        const description = document.createElement("p");
-        description.textContent =
-            setting.level + " · " + setting.count +
-            "개 · 예문 학습 " +
-            (setting.example ? "포함" : "미포함");
-
-        const actions = document.createElement("div");
-        actions.className = "saved-setting-actions";
-
-        const startButton = document.createElement("button");
-        startButton.type = "button";
-        startButton.textContent = "이 설정으로 학습하기";
-
-        startButton.addEventListener("click", function () {
-            formData.title = setting.title;
-            formData.count = setting.count;
-            formData.level = setting.level;
-            formData.example = setting.example;
-            formData.exampleType = setting.exampleType;
-
-            isStudyConfigured = true;
-            startStudy();
-        });
-
-        const deleteButton = document.createElement("button");
-        deleteButton.type = "button";
-        deleteButton.textContent = "삭제";
-        deleteButton.className = "delete-setting button-muted";
-
-        deleteButton.addEventListener("click", function () {
-            const updated = savedSettings.filter(function (item) {
-                return item.id !== setting.id;
-            });
-
-            try {
-                localStorage.setItem(storageKey, JSON.stringify(updated));
-                savedSettings = updated;
-                renderSavedSettings();
-            } catch (error) {
-                alert("설정을 삭제하지 못했습니다.");
-            }
-        });
-
-        actions.append(startButton, deleteButton);
-        card.append(title, description, actions);
-        savedSettingsList.appendChild(card);
+        savedSettingsList.appendChild(createSavedSettingCard(setting));
     });
 }
+
+/* 학습 설정 카드 버튼 이벤트 위임 */
+savedSettingsList.addEventListener("click", function (event) {
+    const button = event.target.closest("button[data-action]");
+    if (!button || !savedSettingsList.contains(button)) return;
+
+    const setting = savedSettings.find(function (item) {
+        return String(item.id) === button.dataset.id;
+    });
+    if (!setting) return;
+
+    if (button.dataset.action === "start") {
+        formData.title = setting.title;
+        formData.count = setting.count;
+        formData.level = setting.level;
+        formData.example = setting.example;
+        formData.exampleType = setting.exampleType;
+
+        isStudyConfigured = true;
+        startStudy();
+    } else if (button.dataset.action === "delete") {
+        const deleteButtons = Array.from(
+            savedSettingsList.querySelectorAll('button[data-action="delete"]')
+        );
+        const index = deleteButtons.indexOf(button);
+        const updated = savedSettings.filter(function (item) {
+            return item.id !== setting.id;
+        });
+
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(updated));
+        } catch (error) {
+            alert("설정을 삭제하지 못했습니다.");
+            return;
+        }
+
+        savedSettings = updated;
+        renderSavedSettings();
+
+        /* 삭제 후 다음 카드, 이전 카드 또는 선택된 필터로 초점 이동 */
+        const remainingButtons = savedSettingsList.querySelectorAll(
+            'button[data-action="delete"]'
+        );
+        const nextButton = remainingButtons[index] || remainingButtons[index - 1];
+        const activeFilter = settingsFilterGroup.querySelector('[aria-pressed="true"]');
+
+        if (nextButton) {
+            nextButton.focus();
+        } else if (activeFilter) {
+            activeFilter.focus();
+        }
+    }
+});
 
 
 /* 폼 제출 및 저장 */
