@@ -247,12 +247,10 @@ body.dark .header-nav a.is-active {
     background-color: var(--white);
     color: var(--heading);
     border: 1px solid var(--line);
-    border-radius: var(--radius-button);
 
     font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
-    cursor: pointer;
 }
 
 .header-theme-button:hover {
@@ -368,7 +366,9 @@ input {
     border-radius: var(--radius-button);
 }
 
-button {
+/* 공통 버튼 기본 스타일 */
+button,
+.learning-link {
     padding: 12px 18px;
     border: 0;
     border-radius: var(--radius-button);
@@ -383,17 +383,20 @@ button {
     font: inherit;
 }
 
-button:hover {
+button:hover,
+.learning-link:hover {
     background-color: var(--primary-hover);
 }
 
 button:focus,
-input:focus {
+input:focus,
+.learning-link:focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
 }
 
-button:active {
+button:active,
+.learning-link:active {
     transform: translateY(1px);
 }
 
@@ -410,7 +413,8 @@ button:active {
     font-weight: 700;
 }
 
-#subscribeButton:disabled{
+/* 공통 비활성화 상태 */
+button:disabled {
     color: var(--white);
     background-color: var(--disabled);
     cursor: not-allowed;
@@ -479,26 +483,9 @@ body.dark .subscribe-card{
 .learning-link {
     display: inline-block;
     margin-top: 12px;
-    padding: 12px 18px;
-    border-radius: var(--radius-button);
-    background-color: var(--primary);
     color: var(--ink);
     font-weight: 700;
     text-decoration: none;
-    transition: background-color 0.2s, transform 0.2s;
-}
-
-.learning-link:hover {
-    background-color: var(--primary-hover);
-}
-
-.learning-link:focus-visible {
-    outline: 3px solid var(--focus);
-    outline-offset: 2px;
-}
-
-.learning-link:active {
-    transform: translateY(1px);
 }
 
 /* 서비스 준비 중 안내 */
@@ -789,11 +776,6 @@ body.dark .learning-flow input[type="number"].is-valid {
     min-height: 46px;
 }
 
-.learning-flow button:disabled {
-    background-color: var(--disabled);
-    cursor: not-allowed;
-}
-
 #submit-status {
     font-weight: 700;
     color: var(--primary-strong);
@@ -813,7 +795,6 @@ body.dark .learning-flow input[type="number"].is-valid {
     background-color: var(--white);
     color: var(--nav-text);
     border: 1px solid var(--input-line);
-    border-radius: var(--radius-button);
     font-size: 15px;
     font-weight: 600;
 }
@@ -890,12 +871,13 @@ body.dark #settings-result-count {
     margin-top: 20px;
 }
 
-.saved-setting-actions .delete-setting {
+/* 보조 버튼 변형 */
+.button-muted {
     background-color: #E8E8EC;
     color: var(--muted);
 }
 
-.saved-setting-actions .delete-setting:hover {
+.button-muted:hover {
     background-color: #D8D8DF;
 }
 
@@ -1068,9 +1050,6 @@ body.dark #study-ready {
 
 /* 이전 단어 버튼 비활성화 */
 #study-prev:disabled {
-    background-color: var(--disabled);
-    color: var(--white);
-    cursor: not-allowed;
     opacity: 0.6;
     transform: none;
 }
@@ -1206,8 +1185,6 @@ body.dark #study-settings-dialog {
     background-color: var(--white);
     color: var(--heading);
     border: 1px solid var(--line);
-    border-radius: var(--radius-button);
-    cursor: pointer;
 }
 
 .menu-text {

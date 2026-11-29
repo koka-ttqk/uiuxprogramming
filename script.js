@@ -691,7 +691,7 @@ function renderSavedSettings() {
         const deleteButton = document.createElement("button");
         deleteButton.type = "button";
         deleteButton.textContent = "삭제";
-        deleteButton.className = "delete-setting";
+        deleteButton.className = "delete-setting button-muted";
 
         deleteButton.addEventListener("click", function () {
             const updated = savedSettings.filter(function (item) {
