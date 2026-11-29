@@ -242,69 +242,60 @@ window.addEventListener("resize", function () {
     }
 });
 
-const tabs = document.querySelectorAll(".tab");
-const panels = document.querySelectorAll(".panel");
-
-/* 모든 탭과 패널 초기화 */
-function resetTabsAndPanels() {
-    tabs.forEach(function (tab) {
-        tab.classList.remove("is-active");
-        tab.setAttribute("aria-selected", "false");
+/* 재사용 가능한 탭 컴포넌트 */
+function initTabs(tabList) {
+    const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
+    const panels = tabs.map(function (tab) {
+        return document.getElementById(tab.getAttribute("aria-controls"));
     });
 
-    panels.forEach(function (panel) {
-        panel.classList.remove("is-active");
-        panel.hidden = true;
-    });
-}
+    if (tabs.length === 0 || panels.some(function (panel) { return !panel; })) return;
 
-/* 선택한 탭 활성화 */
-function activateTab(clickedTab) {
-    const targetSelector = "#" + clickedTab.dataset.target;
-    const targetPanel = document.querySelector(targetSelector);
+    /* 선택한 탭과 연결된 패널의 상태 변경 */
+    function activateTab(selectedTab) {
+        tabs.forEach(function (tab, index) {
+            const isActive = tab === selectedTab;
 
-    clickedTab.classList.add("is-active");
-    clickedTab.setAttribute("aria-selected", "true");
-
-    targetPanel.classList.add("is-active");
-    targetPanel.hidden = false;
-}
-
-/* 마우스로 탭 선택 */
-function handleTabClick(event) {
-    resetTabsAndPanels();
-    activateTab(event.currentTarget);
-}
-
-/* 키보드로 탭 선택 */
-function handleTabKeydown(event) {
-    const currentIndex = Array.from(tabs).indexOf(event.currentTarget);
-    let nextIndex = currentIndex;
-
-    if (event.key === "ArrowRight") {
-        nextIndex = (currentIndex + 1) % tabs.length;
-    } else if (event.key === "ArrowLeft") {
-        nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
-    } else if (event.key === "Home") {
-        nextIndex = 0;
-    } else if (event.key === "End") {
-        nextIndex = tabs.length - 1;
-    } else {
-        return;
+            tab.classList.toggle("is-active", isActive);
+            tab.setAttribute("aria-selected", String(isActive));
+            panels[index].classList.toggle("is-active", isActive);
+            panels[index].hidden = !isActive;
+        });
     }
 
-    event.preventDefault();
+    /* 키보드로 탭 선택 */
+    function handleTabKeydown(event) {
+        const currentIndex = tabs.indexOf(event.currentTarget);
+        let nextIndex = currentIndex;
 
-    resetTabsAndPanels();
-    activateTab(tabs[nextIndex]);
-    tabs[nextIndex].focus();
+        if (event.key === "ArrowRight") {
+            nextIndex = (currentIndex + 1) % tabs.length;
+        } else if (event.key === "ArrowLeft") {
+            nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+        } else if (event.key === "Home") {
+            nextIndex = 0;
+        } else if (event.key === "End") {
+            nextIndex = tabs.length - 1;
+        } else {
+            return;
+        }
+
+        event.preventDefault();
+        activateTab(tabs[nextIndex]);
+        tabs[nextIndex].focus();
+    }
+
+    /* 탭 이벤트 연결 */
+    tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+            activateTab(tab);
+        });
+        tab.addEventListener("keydown", handleTabKeydown);
+    });
 }
 
-/* 탭 이벤트 연결 */
-tabs.forEach(function (tab) {
-    tab.addEventListener("click", handleTabClick);
-    tab.addEventListener("keydown", handleTabKeydown);
-});
+/* 각 탭 그룹에 공통 기능 적용 */
+document.querySelectorAll('[role="tablist"]').forEach(initTabs);
 
 /* 영어 단어 학습 설정 */
 const learningFlow = document.querySelector("#learning-flow");
