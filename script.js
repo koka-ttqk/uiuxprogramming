@@ -331,7 +331,7 @@ const savedSettingsList = document.querySelector("#saved-settings-list");
 const settingsEmptyMessage = document.querySelector("#settings-empty-message");
 
 /* 학습 설정 필터 */
-const settingsFilterButtons = document.querySelectorAll(".settings-filter");
+const settingsFilterGroup = document.querySelector("#my-learning-settings .filter-group");
 const settingsResultCount = document.querySelector("#settings-result-count");
 
 let selectedLevel = "전체";
@@ -350,40 +350,47 @@ const formData = {
 let savedSettings = [];
 let isSubmitting = false;
 
-/* 학습 설정 필터 선택 */
-settingsFilterButtons.forEach(function (button) {
-    button.addEventListener("click", function () {
-        selectedLevel = button.dataset.level;
+/* 재사용 가능한 필터 컴포넌트 */
+function initFilters(filterGroup, onChange) {
+    const buttons = Array.from(filterGroup.querySelectorAll(".filter-button"));
 
-        settingsFilterButtons.forEach(function (item) {
-            const isSelected = item === button;
-
-            item.classList.toggle("is-active", isSelected);
-            item.setAttribute("aria-pressed", String(isSelected));
+    function selectFilter(selectedButton) {
+        buttons.forEach(function (button) {
+            const isSelected = button === selectedButton;
+            button.classList.toggle("is-active", isSelected);
+            button.setAttribute("aria-pressed", String(isSelected));
         });
 
-        renderSavedSettings();
+        onChange(selectedButton.dataset.value);
+    }
+
+    buttons.forEach(function (button, index) {
+        button.addEventListener("click", function () {
+            selectFilter(button);
+        });
+
+        button.addEventListener("keydown", function (event) {
+            let nextIndex;
+
+            if (event.key === "ArrowRight") {
+                nextIndex = (index + 1) % buttons.length;
+            } else if (event.key === "ArrowLeft") {
+                nextIndex = (index - 1 + buttons.length) % buttons.length;
+            } else {
+                return;
+            }
+
+            event.preventDefault();
+            buttons[nextIndex].focus();
+            selectFilter(buttons[nextIndex]);
+        });
     });
-});
+}
 
-
-/* 학습 난이도 필터 방향키 이동 */
-settingsFilterButtons.forEach(function (button, index) {
-    button.addEventListener("keydown", function (event) {
-        let nextIndex;
-
-        if (event.key === "ArrowRight") {
-            nextIndex = (index + 1) % settingsFilterButtons.length;
-        } else if (event.key === "ArrowLeft") {
-            nextIndex = (index - 1 + settingsFilterButtons.length) % settingsFilterButtons.length;
-        } else {
-            return;
-        }
-
-        event.preventDefault();
-        settingsFilterButtons[nextIndex].focus();
-        settingsFilterButtons[nextIndex].click();
-    });
+/* 학습 설정 필터 적용 */
+initFilters(settingsFilterGroup, function (value) {
+    selectedLevel = value;
+    renderSavedSettings();
 });
 
 /* 학습 설정 버튼 방향키 이동 */

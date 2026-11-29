@@ -782,7 +782,7 @@ body.dark .learning-flow input[type="number"].is-valid {
 }
 
 /* 학습 설정 필터 */
-.settings-filters {
+.filter-group {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
@@ -790,7 +790,7 @@ body.dark .learning-flow input[type="number"].is-valid {
 }
 
 /* 필터 버튼 기본 상태 */
-.settings-filter {
+.filter-button {
     padding: 10px 20px;
     background-color: var(--white);
     color: var(--nav-text);
@@ -800,13 +800,13 @@ body.dark .learning-flow input[type="number"].is-valid {
 }
 
 /* 필터 버튼 마우스 올리기 */
-.settings-filter:hover {
+.filter-button:hover {
     background-color: var(--primary-soft);
     color: var(--primary-strong);
 }
 
 /* 선택된 필터 버튼 */
-.settings-filter.is-active {
+.filter-button.is-active {
     background-color: var(--primary);
     color: var(--ink);
     border-color: var(--primary-strong);
@@ -822,17 +822,17 @@ body.dark .learning-flow input[type="number"].is-valid {
 }
 
 /* 다크 모드 */
-body.dark .settings-filter {
+body.dark .filter-button {
     background-color: var(--dark-surface);
     color: var(--dark-ink);
     border-color: var(--dark-line);
 }
 
-body.dark .settings-filter:hover {
+body.dark .filter-button:hover {
     background-color: var(--dark-line);
 }
 
-body.dark .settings-filter.is-active {
+body.dark .filter-button.is-active {
     background-color: var(--primary);
     color: var(--ink);
     border-color: var(--primary);
@@ -1539,7 +1539,7 @@ body.dark h2 {
         padding: 8px 10px;
     }
 
-    .settings-filter {
+    .filter-button {
         flex: 1;
         min-width: 60px;
         padding: 10px;
