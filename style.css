@@ -1217,8 +1217,8 @@ body.dark h2 {
     color: var(--dark-ink);
 }
 
-/* 태블릿 및 모바일 : 1024px 이하 */
-@media (max-width: 1024px) {
+/* 태블릿 및 모바일 : 1200px 이하 */
+@media (max-width: 1200px) {
 
     .site-header {
         padding: 0 24px;
@@ -1543,4 +1543,69 @@ body.dark h2 {
         padding: 10px;
         font-size: 14px;
     }
+}
+/* 공통 아코디언 컴포넌트 */
+.accordion {
+    display: grid;
+    gap: 12px;
+}
+.accordion-item {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background-color: var(--white);
+}
+.accordion-heading { margin: 0; }
+.accordion-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    min-height: 48px;
+    padding: 16px 20px;
+    text-align: left;
+    font-weight: 700;
+    color: var(--heading);
+    background-color: var(--white);
+    border-radius: var(--radius-card);
+}
+.accordion-trigger:hover,
+.accordion-trigger[aria-expanded="true"] {
+    background-color: var(--primary-soft);
+}
+.accordion-trigger[aria-expanded="true"] {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+.accordion-icon {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+}
+.accordion-trigger[aria-expanded="true"] .accordion-icon {
+    transform: rotate(225deg);
+}
+.accordion-panel { padding: 16px 20px; }
+.accordion-panel[hidden] { display: none; }
+.accordion-panel p { margin: 0; }
+body.dark .accordion-item {
+    background-color: var(--dark-surface);
+    border-color: var(--dark-line);
+}
+body.dark .accordion-trigger {
+    color: var(--dark-ink);
+    background-color: var(--dark-surface);
+}
+body.dark .accordion-trigger:hover,
+body.dark .accordion-trigger[aria-expanded="true"] {
+    background-color: var(--dark-input);
+    color: var(--primary-light);
+}
+body.dark .accordion-trigger:focus-visible { outline-color: var(--primary-light); }
+@media (max-width: 768px) {
+    .accordion-trigger, .accordion-panel { padding: 14px 16px; }
+    .accordion-trigger { font-size: 16px; }
 }

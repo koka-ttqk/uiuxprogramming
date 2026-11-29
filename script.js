@@ -237,7 +237,7 @@ headerLinks.forEach(function (link) {
 
 /* PC 화면으로 변경하면 메뉴 상태 초기화 */
 window.addEventListener("resize", function () {
-    if (window.innerWidth > 1024) {
+    if (window.innerWidth > 1200) {
         setMenuOpen(false);
     }
 });
@@ -1131,3 +1131,25 @@ finishAnyway.addEventListener("click", () => {
     completeStudy();
     document.querySelector("#study-repeat").focus();
 });
+/* 재사용 가능한 아코디언 컴포넌트 */
+function initAccordion(accordion) {
+    const buttons = Array.from(accordion.querySelectorAll(".accordion-trigger"));
+    const panels = buttons.map(function (button) {
+        return document.getElementById(button.getAttribute("aria-controls"));
+    });
+    if (panels.some(function (panel) { return !panel || !accordion.contains(panel); })) return;
+
+    buttons.forEach(function (button) {
+        button.addEventListener("click", function () {
+            const shouldOpen = button.getAttribute("aria-expanded") !== "true";
+            buttons.forEach(function (item, index) {
+                const isOpen = item === button && shouldOpen;
+                item.setAttribute("aria-expanded", String(isOpen));
+                panels[index].hidden = !isOpen;
+            });
+            updateActiveMenu();
+        });
+    });
+}
+
+document.querySelectorAll(".accordion").forEach(initAccordion);
