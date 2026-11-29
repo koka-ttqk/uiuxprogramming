@@ -874,6 +874,19 @@ const studyProgressText = document.querySelector("#study-progress-text");
 const studyProgressBar = document.querySelector("#study-progress-bar");
 const studySettings = document.querySelector("#study-settings");
 
+/* 공통 모달 열기 및 닫기 */
+function openModal(dialog) {
+    if (!dialog.open) {
+        dialog.showModal();
+    }
+}
+
+function closeModal(dialog) {
+    if (dialog.open) {
+        dialog.close();
+    }
+}
+
 const studySettingsDialog = document.querySelector("#study-settings-dialog");
 
 const studyReady = document.querySelector("#study-ready");
@@ -1050,18 +1063,19 @@ document.querySelector("#study-settings-button").addEventListener("click", () =>
                 : "미포함"
         }`;
 
-    studySettingsDialog.showModal();
+    openModal(studySettingsDialog);
 });
 
 // 설정 변경 취소: 기존 학습 유지
 document.querySelector("#study-settings-cancel").addEventListener("click", () => {
-    studySettingsDialog.close();
+    closeModal(studySettingsDialog);
 });
 
 // 설정 변경: 기존 학습 종료 후 재설정
 document.querySelector("#study-settings-change").addEventListener("click", () => {
-    studySettingsDialog.close();
+    closeModal(studySettingsDialog);
     returnToSettings();
+    titleInput.focus();
 });
 
 const unfinishedDialog = document.querySelector("#unfinished-dialog");
@@ -1090,14 +1104,14 @@ function checkUnfinishedWords() {
         unfinishedMessage.textContent =
             `총 ${selectedWords.length}개 중 ${unfinishedCount}개의 단어를 아직 확인하지 않았습니다.`;
 
-        unfinishedDialog.showModal();
+        openModal(unfinishedDialog);
     } else {
         completeStudy();
     }
 }
 
 reviewUnfinished.addEventListener("click", () => {
-    unfinishedDialog.close();
+    closeModal(unfinishedDialog);
 
     const firstUnfinishedIndex = revealedWords.findIndex(
         revealed => !revealed
@@ -1106,12 +1120,14 @@ reviewUnfinished.addEventListener("click", () => {
     if (firstUnfinishedIndex !== -1) {
         currentWordIndex = firstUnfinishedIndex;
         renderWord();
+        showMeaning.focus();
 
         wordLearning.scrollIntoView({ behavior: "smooth" });
     }
 });
 
 finishAnyway.addEventListener("click", () => {
-    unfinishedDialog.close();
+    closeModal(unfinishedDialog);
     completeStudy();
+    document.querySelector("#study-repeat").focus();
 });

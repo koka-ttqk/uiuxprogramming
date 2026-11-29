@@ -1088,31 +1088,8 @@ body.dark #study-ready {
     white-space: nowrap;
 }
 
-#study-settings-dialog {
-    width: min(520px, calc(100% - 32px));
-    padding: 24px;
-    border: 1px solid #DEDDEA;
-    border-radius: var(--radius-card);
-}
-
-#study-settings-dialog::backdrop {
-    background: rgba(30, 20, 39, 0.6);
-}
-
-/* 학습 중 설정 변경 팝업 버튼 */
-#study-settings-dialog .dialog-actions {
-    display: flex;
-    gap: 12px;
-    margin-top: 20px;
-}
-
-#study-settings-dialog .dialog-actions button {
-    flex: 1;
-    min-width: 0;
-}
-
-/* 미확인 단어 안내창 */
-#unfinished-dialog {
+/* 공통 모달 컴포넌트 */
+.modal {
     width: min(520px, calc(100% - 32px));
     padding: 24px;
     border: 1px solid var(--line);
@@ -1121,24 +1098,38 @@ body.dark #study-ready {
     color: var(--ink);
 }
 
-#unfinished-dialog::backdrop {
+.modal::backdrop {
     background: rgba(30, 20, 39, 0.6);
 }
 
-#unfinished-dialog .dialog-actions {
+.modal .dialog-actions {
     display: flex;
     gap: 12px;
     margin-top: 24px;
 }
 
-#unfinished-dialog .dialog-actions button {
+.modal .dialog-actions button {
     flex: 1;
 }
 
-body.dark #unfinished-dialog {
+body.dark .modal {
     background-color: var(--muted-deep);
     border-color: var(--dark-line);
     color: var(--white);
+}
+
+/* 학습 설정 확인 모달 */
+#study-settings-dialog,
+body.dark #study-settings-dialog {
+    border-color: #DEDDEA;
+}
+
+#study-settings-dialog .dialog-actions {
+    margin-top: 20px;
+}
+
+#study-settings-dialog .dialog-actions button {
+    min-width: 0;
 }
 
 body.dark .word-learning,
@@ -1151,11 +1142,6 @@ body.dark .word-card {
 body.dark #study-meaning,
 body.dark #study-example {
     color: var(--dark-ink);
-}
-
-body.dark #study-settings-dialog {
-    background-color: var(--muted-deep);
-    color: var(--white);
 }
 
 /* ========================================
@@ -1493,23 +1479,12 @@ body.dark h2 {
         width: 100%;
     }
 
-    /* 학습 중 설정 변경 팝업 */
-    #study-settings-dialog .dialog-actions {
+    /* 공통 모달 모바일 배치 */
+    .modal .dialog-actions {
         flex-direction: column;
-        gap: 12px;
     }
 
-    #study-settings-dialog .dialog-actions button {
-        width: 100%;
-    }
-
-    /* 미확인 단어 안내 팝업 */
-    #unfinished-dialog .dialog-actions {
-        flex-direction: column;
-        gap: 12px;
-    }
-
-    #unfinished-dialog .dialog-actions button {
+    .modal .dialog-actions button {
         width: 100%;
     }
 
