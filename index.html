@@ -36,6 +36,7 @@
             <li><a href="#learning-flow">학습 설정</a></li>
             <li><a href="#my-learning-settings">내 학습 설정</a></li>
             <li><a href="#word-learning">오늘의 단어</a></li>
+            <li><a href="#study-search">스터디 탐색</a></li>
             <li><a href="#faq">자주 묻는 질문</a></li>
             <li><a href="#subscribe">문의하기</a></li>
         </ul>
@@ -68,7 +69,7 @@
       
       <p>WordMate는 영어 학습을 원하는 직장인과 학생을 위한 서비스입니다.</p>
       <p>학습할 단어 개수와 난이도를 직접 설정해 영어 단어를 학습하고, 미니 테스트로 학습한 내용을 점검할 수 있습니다.</p>
-      <p>다양한 유형의 스터디 그룹을 살펴보고 자신에게 맞는 스터디에 가입할 수 있습니다.</p>
+      <p>다양한 유형의 스터디 그룹을 살펴보고 자신에게 맞는 스터디를 찾아볼 수 있습니다.</p>
       <p>WordMate와 함께 자신만의 학습 속도를 유지하며 꾸준한 영어 학습 습관을 만들어 보세요.</p>
 
     </section>
@@ -146,9 +147,9 @@
         aria-labelledby="tab-study"
         hidden>
         <h3>스터디</h3>
-        <p>다양한 스터디 그룹을 살펴보고, 신청폼을 작성하여 자신에게 맞는 스터디에 가입합니다.</p>
+        <p>지역, 난이도, 학습 방식과 모집 상태에 맞는 스터디를 찾아보세요.</p>
       
-        <p class="coming-soon">서비스 준비 중입니다.</p>
+        <a class="learning-link" href="#study-search">스터디 탐색하기</a>
       </div>
     </section>
     
@@ -169,8 +170,8 @@
           <p>학습한 단어를 바탕으로 미니 테스트를 진행하고 학습한 내용을 점검합니다.</p>
         </li>
         <li>
-          <strong>스터디 탐색 및 가입하기</strong>
-          <p>다양한 스터디를 살펴보고 자신에게 맞는 스터디에 가입합니다.</p>
+          <strong>스터디 탐색하기</strong>
+          <p>다양한 스터디를 살펴보고 자신에게 맞는 스터디를 찾아봅니다.</p>
         </li>
       </ol>
     </section>
@@ -531,6 +532,89 @@
     </dialog>
 
 
+    <!-- 스터디 탐색 -->
+    <section id="study-search" class="study-search">
+      <h2 tabindex="-1">스터디 탐색</h2>
+      <p>나에게 맞는 영어 스터디를 찾아보세요.</p>
+      <div class="accordion study-filter-accordion">
+        <div class="accordion-item">
+          <h3 class="accordion-heading">
+            <button type="button" class="accordion-trigger" id="study-filter-region-label" aria-expanded="false" aria-controls="study-filter-region-panel">
+              <span>지역<span class="study-filter-summary" data-summary="region"></span></span>
+              <span class="accordion-icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="accordion-panel" id="study-filter-region-panel" hidden>
+            <div class="filter-group" data-filter="region" role="group" aria-labelledby="study-filter-region-label">
+                  <button type="button" class="filter-button is-active" data-value="전체" aria-pressed="true">전체</button>
+                  <button type="button" class="filter-button" data-value="서울" aria-pressed="false">서울</button>
+                  <button type="button" class="filter-button" data-value="경기도" aria-pressed="false">경기도</button>
+                  <button type="button" class="filter-button" data-value="인천" aria-pressed="false">인천</button>
+                  <button type="button" class="filter-button" data-value="기타" aria-pressed="false">기타</button>
+                  <button type="button" class="filter-button" data-value="지역 무관" aria-pressed="false">지역 무관</button>
+                </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <h3 class="accordion-heading">
+            <button type="button" class="accordion-trigger" id="study-filter-level-label" aria-expanded="false" aria-controls="study-filter-level-panel">
+              <span>난이도<span class="study-filter-summary" data-summary="level"></span></span>
+              <span class="accordion-icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="accordion-panel" id="study-filter-level-panel" hidden>
+            <div class="filter-group" data-filter="level" role="group" aria-labelledby="study-filter-level-label">
+                  <button type="button" class="filter-button is-active" data-value="전체" aria-pressed="true">전체</button>
+                  <button type="button" class="filter-button" data-value="초급" aria-pressed="false">초급</button>
+                  <button type="button" class="filter-button" data-value="중급" aria-pressed="false">중급</button>
+                  <button type="button" class="filter-button" data-value="고급" aria-pressed="false">고급</button>
+                </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <h3 class="accordion-heading">
+            <button type="button" class="accordion-trigger" id="study-filter-mode-label" aria-expanded="false" aria-controls="study-filter-mode-panel">
+              <span>학습 방식<span class="study-filter-summary" data-summary="mode"></span></span>
+              <span class="accordion-icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="accordion-panel" id="study-filter-mode-panel" hidden>
+            <div class="filter-group" data-filter="mode" role="group" aria-labelledby="study-filter-mode-label">
+                  <button type="button" class="filter-button is-active" data-value="전체" aria-pressed="true">전체</button>
+                  <button type="button" class="filter-button" data-value="온라인" aria-pressed="false">온라인</button>
+                  <button type="button" class="filter-button" data-value="오프라인" aria-pressed="false">오프라인</button>
+                </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <h3 class="accordion-heading">
+            <button type="button" class="accordion-trigger" id="study-filter-status-label" aria-expanded="false" aria-controls="study-filter-status-panel">
+              <span>모집 상태<span class="study-filter-summary" data-summary="status"></span></span>
+              <span class="accordion-icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="accordion-panel" id="study-filter-status-panel" hidden>
+            <div class="filter-group" data-filter="status" role="group" aria-labelledby="study-filter-status-label">
+                  <button type="button" class="filter-button is-active" data-value="전체" aria-pressed="true">전체</button>
+                  <button type="button" class="filter-button" data-value="모집 중" aria-pressed="false">모집 중</button>
+                  <button type="button" class="filter-button" data-value="모집 완료" aria-pressed="false">모집 완료</button>
+                </div>
+          </div>
+        </div>
+      </div>
+      <div class="study-result-header">
+        <p id="study-result-count" role="status" aria-live="polite"></p>
+        <button id="study-filter-reset" type="button" class="button-secondary">필터 초기화</button>
+      </div>
+      <div id="study-list" class="study-list"></div>
+      <p id="study-empty" hidden>조건에 맞는 스터디가 없습니다. 다른 조건을 선택하거나 필터를 초기화해 보세요.</p>
+    </section>
+    <dialog id="study-detail-dialog" class="modal" aria-labelledby="study-detail-title">
+      <h2 id="study-detail-title"></h2>
+      <dl id="study-detail-info" class="study-detail-info"></dl>
+      <div class="dialog-actions"><button id="study-detail-close" type="button" autofocus>닫기</button></div>
+    </dialog>
+
     <!-- 자주 묻는 질문 -->
     <section id="faq" class="faq-section">
       <h2 tabindex="-1">자주 묻는 질문</h2>
@@ -581,7 +665,7 @@
             </button>
           </h3>
           <div class="accordion-panel" id="faq-answer-4" hidden>
-            <p>스터디 탐색 기능은 준비 중입니다. 추후 지역과 난이도 등의 조건으로 스터디를 찾아볼 수 있습니다.</p>
+            <p>스터디 탐색에서 지역, 난이도, 학습 방식, 모집 상태를 선택하여 예시 스터디를 찾아볼 수 있습니다.</p>
           </div>
         </div>
         <div class="accordion-item">
@@ -593,7 +677,7 @@
             </button>
           </h3>
           <div class="accordion-panel" id="faq-answer-5" hidden>
-            <p>스터디 탐색 기능에서 온라인과 오프라인 학습 방식을 구분할 수 있도록 준비하고 있습니다.</p>
+            <p>네. 학습 방식 필터에서 온라인을 선택하면 온라인 스터디를 확인할 수 있습니다.</p>
           </div>
         </div>
         <div class="accordion-item">
@@ -605,7 +689,7 @@
             </button>
           </h3>
           <div class="accordion-panel" id="faq-answer-6" hidden>
-            <p>추후 스터디 탐색에서 모집 상태를 확인할 수 있도록 준비하고 있습니다.</p>
+            <p>네. 모집 상태 필터에서 모집 완료를 선택하면 해당 예시 스터디를 확인할 수 있습니다.</p>
           </div>
         </div>
       </div>

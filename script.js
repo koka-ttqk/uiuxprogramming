@@ -385,6 +385,13 @@ function initFilters(filterGroup, onChange) {
             selectFilter(buttons[nextIndex]);
         });
     });
+
+    return function (value) {
+        const button = buttons.find(function (item) {
+            return item.dataset.value === value;
+        });
+        if (button) selectFilter(button);
+    };
 }
 
 /* 학습 설정 필터 적용 */
@@ -1153,3 +1160,121 @@ function initAccordion(accordion) {
 }
 
 document.querySelectorAll(".accordion").forEach(initAccordion);
+
+/* 스터디 탐색 데이터 */
+const studySamples = [
+    { id: 1, title: "퇴근 후 영어 단어 스터디", region: "서울", level: "중급", mode: "오프라인", status: "모집 중", schedule: "매주 화요일 19:30", location: "서울 강남", goal: "매주 단어 50개 학습", intro: "직장인과 함께 단어를 복습하고 예문을 만들어 봅니다." },
+    { id: 2, title: "기초 영어 함께 공부하기", region: "경기도", level: "초급", mode: "오프라인", status: "모집 중", schedule: "매주 토요일 10:00", location: "경기도 수원", goal: "기초 단어 30개 학습", intro: "영어 공부를 처음 시작하는 분들을 위한 스터디입니다." },
+    { id: 3, title: "영어 어휘 마스터", region: "인천", level: "고급", mode: "오프라인", status: "모집 완료", schedule: "매주 일요일 14:00", location: "인천 부평", goal: "심화 어휘와 예문 학습", intro: "고급 어휘를 활용하여 문장을 작성하고 공유합니다." },
+    { id: 4, title: "매일 영어 단어 챌린지", region: "지역 무관", level: "중급", mode: "온라인", status: "모집 중", schedule: "매일 21:00", location: "온라인 화상 모임", goal: "하루 단어 10개 학습", intro: "매일 학습한 단어를 공유하고 서로 복습을 돕습니다." },
+    { id: 5, title: "주말 영어 기초반", region: "기타", level: "초급", mode: "오프라인", status: "모집 중", schedule: "매주 토요일 14:00", location: "부산 서면", goal: "생활 영어 어휘 학습", intro: "일상에서 자주 사용하는 영어 표현을 함께 공부합니다." },
+    { id: 6, title: "온라인 심화 어휘 스터디", region: "지역 무관", level: "고급", mode: "온라인", status: "모집 완료", schedule: "매주 목요일 20:00", location: "온라인 화상 모임", goal: "심화 단어 40개 학습", intro: "영어 기사에 등장하는 어휘를 정리하고 토론합니다." }
+];
+const studyFilters = { region: "전체", level: "전체", mode: "전체", status: "전체" };
+const studyList = document.querySelector("#study-list");
+const studyResultCount = document.querySelector("#study-result-count");
+const studyEmpty = document.querySelector("#study-empty");
+const studyDetailDialog = document.querySelector("#study-detail-dialog");
+
+/* 데이터 기반 스터디 카드 생성 */
+function createStudyCard(study) {
+    const card = document.createElement("article");
+    card.className = "study-card";
+    const title = document.createElement("h3");
+    title.textContent = study.title;
+    const status = document.createElement("span");
+    status.className = "study-status";
+    status.dataset.status = study.status;
+    status.textContent = study.status;
+    const info = document.createElement("p");
+    info.textContent = study.region + " · " + study.level + " · " + study.mode;
+    const schedule = document.createElement("p");
+    schedule.textContent = study.schedule;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.action = "detail";
+    button.dataset.id = study.id;
+    button.textContent = "상세 보기";
+    button.setAttribute("aria-label", study.title + " 상세 보기");
+    card.append(status, title, info, schedule, button);
+    return card;
+}
+
+/* 모든 필터 조건을 동시에 적용 */
+function renderStudies() {
+    const filtered = studySamples.filter(function (study) {
+        return Object.keys(studyFilters).every(function (key) {
+            return studyFilters[key] === "전체" || study[key] === studyFilters[key];
+        });
+    });
+    studyList.replaceChildren();
+    filtered.forEach(function (study) {
+        studyList.appendChild(createStudyCard(study));
+    });
+    studyResultCount.textContent = "검색 결과 " + filtered.length + "개";
+    studyEmpty.hidden = filtered.length > 0;
+    document.querySelectorAll(".study-filter-summary").forEach(function (summary) {
+        const value = studyFilters[summary.dataset.summary];
+        summary.textContent = value === "전체" ? "" : ": " + value;
+        summary.closest(".accordion-trigger").classList.toggle("has-selection", value !== "전체");
+    });
+    updateActiveMenu();
+}
+
+/* 기존 공통 필터 함수 재사용 */
+const studyFilterSelectors = [];
+let resettingStudyFilters = false;
+document.querySelectorAll("#study-search .filter-group").forEach(function (group) {
+    const key = group.dataset.filter;
+    const select = initFilters(group, function (value) {
+        studyFilters[key] = value;
+        if (!resettingStudyFilters) renderStudies();
+    });
+    studyFilterSelectors.push(select);
+
+    /* 필터 선택 완료 후 아코디언 닫기 및 초점 복귀 */
+    group.addEventListener("click", function (event) {
+        const button = event.target.closest(".filter-button");
+        if (!button || !group.contains(button) || button.disabled) return;
+
+        const trigger = group.closest(".accordion-item")
+            .querySelector(".accordion-trigger");
+
+        if (trigger.getAttribute("aria-expanded") === "true") {
+            trigger.click();
+            trigger.focus();
+        }
+    });
+});
+document.querySelector("#study-filter-reset").addEventListener("click", function () {
+    resettingStudyFilters = true;
+    studyFilterSelectors.forEach(function (select) { select("전체"); });
+    resettingStudyFilters = false;
+    renderStudies();
+});
+
+/* 이벤트 위임 및 기존 공통 모달 재사용 */
+studyList.addEventListener("click", function (event) {
+    const button = event.target.closest('button[data-action="detail"]');
+    if (!button || !studyList.contains(button)) return;
+    const study = studySamples.find(function (item) {
+        return String(item.id) === button.dataset.id;
+    });
+    if (!study) return;
+    document.querySelector("#study-detail-title").textContent = study.title;
+    const details = document.querySelector("#study-detail-info");
+    details.replaceChildren();
+    const fields = [["지역", study.region], ["난이도", study.level], ["학습 방식", study.mode], ["모집 상태", study.status], ["일정", study.schedule], ["장소", study.location], ["학습 목표", study.goal], ["소개", study.intro]];
+    fields.forEach(function (field) {
+        const term = document.createElement("dt");
+        const description = document.createElement("dd");
+        term.textContent = field[0];
+        description.textContent = field[1];
+        details.append(term, description);
+    });
+    openModal(studyDetailDialog);
+});
+document.querySelector("#study-detail-close").addEventListener("click", function () {
+    closeModal(studyDetailDialog);
+});
+renderStudies();
