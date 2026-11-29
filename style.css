@@ -871,7 +871,30 @@ body.dark #settings-result-count {
     margin-top: 20px;
 }
 
-/* 보조 버튼 변형 */
+/* 보조 버튼 */
+.button-secondary:not(:disabled) {
+    background-color: var(--white);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--input-line);
+}
+
+.button-secondary:not(:disabled):hover {
+    background-color: var(--primary-soft);
+    box-shadow: inset 0 0 0 1px var(--primary-strong);
+}
+
+body.dark .button-secondary:not(:disabled) {
+    background-color: var(--dark-surface);
+    color: var(--dark-ink);
+    box-shadow: inset 0 0 0 1px var(--dark-input-line);
+}
+
+body.dark .button-secondary:not(:disabled):hover {
+    background-color: var(--dark-input);
+    box-shadow: inset 0 0 0 1px var(--primary-light);
+}
+
+/* 삭제 버튼 */
 .button-muted {
     background-color: #E8E8EC;
     color: var(--muted);
