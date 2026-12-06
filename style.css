@@ -682,6 +682,119 @@ body.dark .panel{
     background-color: #F3FBF5;
 }
 
+/* 작성 상태 임시 저장 및 복구 안내 */
+.draft-notice {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-top: 12px;
+    margin-bottom: 20px;
+}
+
+.draft-notice p {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--success);
+}
+
+.draft-notice:has(p:empty) {
+    display: none;
+}
+
+/* 처음부터 다시 시작하기 버튼 */
+.draft-notice button {
+    width: auto;
+    padding: 8px 12px;
+    font-size: 13px;
+
+    background-color: var(--white);
+    color: var(--heading);
+    border: 1px solid var(--input-line);
+}
+
+.draft-notice button:hover {
+    background-color: var(--primary-soft);
+}
+
+.draft-notice button[hidden] {
+    display: none;
+}
+
+/* 다크 모드 */
+body.dark .draft-notice p {
+    color: #A8D5BA;
+}
+
+body.dark .draft-notice button {
+    background-color: var(--dark-input);
+    color: var(--dark-ink);
+    border-color: var(--dark-line);
+}
+
+/* 모바일 화면 */
+@media (max-width: 768px) {
+    .draft-notice {
+        gap: 8px;
+    }
+
+    .draft-notice p {
+        font-size: 12px;
+    }
+}
+
+/* 임시 저장 토스트 */
+.draft-toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    z-index: 2000;
+
+    width: max-content;
+    max-width: calc(100% - 32px);
+    padding: 14px 24px;
+
+    background-color: var(--dark-surface);
+    color: var(--white);
+    border-radius: var(--radius-card);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+
+    opacity: 0;
+    transform: translate(-50%, 12px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+
+    pointer-events: none;
+}
+
+/* 토스트 표시 상태 */
+.draft-toast.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* 모바일 화면 */
+@media (max-width: 768px) {
+    .draft-toast {
+        bottom: 24px;
+        padding: 12px 18px;
+        font-size: 13px;
+    }
+}
+
+/* 애니메이션 감소 설정 */
+@media (prefers-reduced-motion: reduce) {
+    .draft-toast {
+        transition: none;
+    }
+}
+
 /* 다크 모드 */
 body.dark .learning-flow .error-message.is-valid {
     color: #8DE0AA;
@@ -1215,6 +1328,101 @@ body.dark #study-example {
 /* 다크 모드 - 영역 제목 */
 body.dark h2 {
     color: var(--dark-ink);
+}
+
+/* 작성 상태 복구 모달 */
+#draft-dialog {
+    width: min(460px, calc(100% - 32px));
+    padding: 32px 24px;
+    text-align: center;
+    border-radius: 20px;
+}
+
+/* 복구 모달 배경 */
+#draft-dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+/* 복구 아이콘 */
+.draft-dialog-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 20px;
+
+    border-radius: 50%;
+    background-color: var(--primary-soft);
+    color: var(--primary-strong);
+
+    font-size: 36px;
+    font-weight: 700;
+}
+
+/* 모달 제목 */
+#draft-dialog-title {
+    margin: 0 0 12px;
+    color: var(--heading);
+    font-size: 24px;
+}
+
+/* 모달 안내 문구 */
+#draft-dialog-description {
+    margin: 0 0 28px;
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+/* 모달 버튼 배치 */
+#draft-dialog .dialog-actions {
+    display: flex;
+    gap: 12px;
+}
+
+#draft-dialog .dialog-actions button {
+    flex: 1;
+    min-width: 0;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+#draft-continue {
+    color: var(--ink);
+}
+
+/* 다크 모드 */
+body.dark #draft-dialog-title {
+    color: var(--dark-ink);
+}
+
+body.dark .draft-dialog-icon {
+    background-color: var(--dark-line);
+    color: var(--primary);
+}
+
+/* 모바일 화면 */
+@media (max-width: 480px) {
+    #draft-dialog {
+        padding: 24px 20px;
+    }
+
+    #draft-dialog-title {
+        font-size: 21px;
+    }
+
+    #draft-dialog-description {
+        font-size: 14px;
+    }
+
+    #draft-dialog .dialog-actions {
+        flex-direction: column;
+    }
+
+    #draft-dialog .dialog-actions button {
+        width: 100%;
+    }
 }
 
 /* 태블릿 및 모바일 : 1200px 이하 */

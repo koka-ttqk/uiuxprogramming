@@ -191,6 +191,11 @@
           <span class="progress__item">STEP 03. 내용 확인</span>
       </div>
 
+      <!-- 임시 저장 오류 안내 -->
+      <div class="draft-notice">
+        <p id="draft-status" role="status" aria-live="polite"></p>
+      </div>
+
       <form id="learning-form" novalidate>
 
         <!-- STEP 1 -->
@@ -713,6 +718,44 @@
   <footer>
     <small>© 2026 영어 학습 서비스</small>
   </footer>
+
+  <!-- 작성 상태 복구 모달 -->
+  <dialog id="draft-dialog"
+          class="modal"
+          aria-labelledby="draft-dialog-title"
+          aria-describedby="draft-dialog-description">
+
+    <div class="draft-dialog-icon" aria-hidden="true">
+      ↻
+    </div>
+
+    <h3 id="draft-dialog-title">
+      이어서 작성하시겠어요?
+    </h3>
+
+    <p id="draft-dialog-description">
+      이전에 작성하던 내용을 불러왔어요.<br>
+      이어서 작성하거나 새롭게 시작할 수 있어요.
+    </p>
+
+    <div class="dialog-actions">
+      <button id="draft-new"
+              class="button-secondary"
+              type="button">
+        새로 작성하기
+      </button>
+
+      <button id="draft-continue"
+              type="button"
+              autofocus>
+        이어서 작성하기
+      </button>
+    </div>
+
+  </dialog>
+
+  <!-- 임시 저장 토스트 -->
+  <div id="draft-toast" class="draft-toast" role="status" aria-live="polite"></div>
 
   <script src="words.js"></script>
   <script src="script.js"></script>

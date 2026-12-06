@@ -178,6 +178,9 @@ window.addEventListener("scroll", function () {
 window.addEventListener("load", function () {
     updateActiveMenu();
 
+    /* 복구 모달이 열려 있으면 기존 초점 이동 생략 */
+    if (document.querySelector("dialog[open]")) return;
+
     const navigation = performance.getEntriesByType("navigation")[0];
 
     // 새로고침한 경우에만 실행
@@ -339,6 +342,20 @@ let selectedLevel = "전체";
 const levelValues = ["초급", "중급", "고급"];
 const storageKey = "wordmate-learning-settings";
 
+/* 작성 상태 임시 저장 */
+const draftKey = "wordmate-learning-draft-v1";
+const draftStatus = document.querySelector("#draft-status");
+
+/* 작성 상태 복구 모달 */
+const draftDialog = document.querySelector("#draft-dialog");
+const draftContinue = document.querySelector("#draft-continue");
+const draftNew = document.querySelector("#draft-new");
+
+let currentStep = 0;
+
+const draftToast = document.querySelector("#draft-toast");
+let draftToastTimer;
+
 const formData = {
     title: "",
     count: "",
@@ -349,6 +366,177 @@ const formData = {
 
 let savedSettings = [];
 let isSubmitting = false;
+
+/* 작성 중인 학습 설정 값 가져오기 */
+function getDraftValues() {
+    const selectedExample = document.querySelector(
+        'input[name="example-type"]:checked'
+    );
+
+    return {
+        title: titleInput.value,
+        count: countInput.value,
+        level: levelValues[Number(levelRange.value)],
+        example: exampleOption.checked,
+        exampleType: selectedExample.value,
+        step: currentStep
+    };
+}
+
+/* 작성 중인 내용이 있는지 확인 */
+function hasDraftInput(draft) {
+    return Boolean(
+        draft.title ||
+        draft.count ||
+        draft.level !== "중급" ||
+        draft.example ||
+        draft.exampleType !== "together"
+    );
+}
+
+/* 작성 중인 학습 설정 임시 저장 */
+function saveDraft(showToast = false) {
+    const draft = getDraftValues();
+
+    if (!hasDraftInput(draft)) {
+        clearDraft();
+        return;
+    }
+
+    try {
+        sessionStorage.setItem(draftKey, JSON.stringify(draft));
+    } catch (error) {
+        console.error("임시 저장 오류:", error);
+
+        draftStatus.textContent =
+            "작성 내용을 임시 저장하지 못했어요. 새로고침하면 작성 내용이 사라질 수 있어요.";
+
+        return;
+    }
+
+    if (draftStatus.textContent.startsWith(
+    "작성 내용을 임시 저장하지 못했어요."
+    )) {
+        draftStatus.textContent = "";
+    }
+
+    if (showToast === true) {
+        showDraftToast("✓ 작성 내용을 임시 저장했어요.");
+    }
+}
+
+/* 임시 저장 토스트 표시 */
+function showDraftToast(message) {
+    clearTimeout(draftToastTimer);
+
+    draftToast.textContent = message;
+    draftToast.classList.add("is-visible");
+
+    draftToastTimer = setTimeout(function () {
+        draftToast.classList.remove("is-visible");
+        draftToast.textContent = "";
+    }, 2000);
+}
+
+/* 임시 저장 내용 삭제 */
+function clearDraft() {
+    try {
+        sessionStorage.removeItem(draftKey);
+    } catch (error) {
+        console.error("임시 저장 내용 삭제 오류:", error);
+        return false;
+    }
+
+    draftStatus.textContent = "";
+    return true;
+}
+
+/* 작성 중이던 학습 설정 복구 */
+function restoreDraft() {
+    let draft;
+
+    try {
+        const savedDraft = sessionStorage.getItem(draftKey);
+
+        if (!savedDraft) return false;
+
+        draft = JSON.parse(savedDraft);
+
+        if (!draft || ![0, 1, 2].includes(draft.step)) {
+            clearDraft();
+            return false;
+        }
+
+    } catch (error) {
+        console.error("임시 저장 내용 복구 오류:", error);
+        return false;
+    }
+
+    /* 학습 정보 복구 */
+    titleInput.value = draft.title ?? "";
+    countInput.value = draft.count ?? "";
+
+    /* 글자 수 표시 복구 */
+    titleCount.textContent =
+        titleInput.value.length + " / 30자";
+
+    /* 난이도 복구 */
+    const levelIndex = levelValues.indexOf(draft.level);
+
+    levelRange.value = levelIndex >= 0 ? levelIndex : 1;
+    levelValue.value = levelValues[Number(levelRange.value)];
+
+    /* 예문 학습 여부 복구 */
+    exampleOption.checked = draft.example === true;
+
+    exampleOptions.hidden = !exampleOption.checked;
+    exampleOptions.disabled = !exampleOption.checked;
+
+    exampleOption.setAttribute(
+        "aria-expanded",
+        String(exampleOption.checked)
+    );
+
+    /* 예문 학습 방식 복구 */
+    document.querySelectorAll(
+        'input[name="example-type"]'
+    ).forEach(function (radio) {
+        radio.checked = radio.value === (
+            draft.exampleType === "together" || !exampleOption.checked
+                ? "together"
+                : draft.exampleType
+        );
+    });
+
+    /* 입력값 유효성 검사 및 진행 단계 복구 */
+    let restoredStep = draft.step;
+
+    const titleValid = titleInput.value !== ""
+        ? validateTitle()
+        : false;
+
+    const countValid = countInput.value !== ""
+        ? validateCount()
+        : false;
+
+    if (restoredStep > 0 && (!titleValid || !countValid)) {
+        restoredStep = 0;
+    }
+
+    /* 내용 확인 화면 복구 */
+    if (restoredStep === 2) {
+        updateSummary();
+    }
+
+    /* 작성 중이던 단계 표시 */
+    showStep(restoredStep);
+
+    /* 복구 모달 표시 */
+    openModal(draftDialog);
+    draftContinue.focus();
+
+    return true;
+}
 
 /* 재사용 가능한 필터 컴포넌트 */
 function initFilters(filterGroup, onChange) {
@@ -437,6 +625,8 @@ stepButtonGroups.forEach(function (group) {
 
 /* 단계 표시 */
 function showStep(index, moveFocus = false) {
+    currentStep = index;
+
     flowSteps.forEach(function (step, i) {
         step.hidden = i !== index;
     });
@@ -569,6 +759,7 @@ countNext.addEventListener("click", function () {
     }
 
     showStep(1, true);
+    saveDraft(true);
 });
 
 /* 난이도 변경 */
@@ -602,9 +793,11 @@ exampleOption.addEventListener("keydown", function (event) {
 /* 2단계 이동 */
 optionPrev.addEventListener("click", function () {
     showStep(0, true);
+    saveDraft();
 });
 
-optionNext.addEventListener("click", function () {
+/* 학습 설정 내용 확인 */
+function updateSummary() {
     formData.level = levelValues[Number(levelRange.value)];
     formData.example = exampleOption.checked;
 
@@ -623,13 +816,28 @@ optionNext.addEventListener("click", function () {
             ? "뜻과 예문 함께 보기"
             : "뜻 확인 후 예문 보기")
         : "미포함";
+}
 
+/* 2단계 → 3단계 */
+optionNext.addEventListener("click", function () {
+    updateSummary();
     showStep(2, true);
+    saveDraft(true);
 });
 
 /* 3단계 → 2단계 */
 summaryPrev.addEventListener("click", function () {
     showStep(1, true);
+    saveDraft();
+});
+
+/* 입력값 및 선택값 변경 시 임시 저장 */
+learningForm.addEventListener("input", function () {
+    saveDraft();
+});
+
+learningForm.addEventListener("change", function () {
+    saveDraft();
 });
 
 /* 저장한 학습 설정 불러오기 */
@@ -807,12 +1015,15 @@ learningForm.addEventListener("submit", function (event) {
 
             localStorage.setItem(storageKey, JSON.stringify(updated));
 
+            /* 최종 저장 성공 후 임시 저장 내용 삭제 */
+            clearDraft();
+
             savedSettings = updated;
             isStudyConfigured = true;
 
             renderSavedSettings();
             showStep(3, true);
-
+            
             studyReadyMessage.textContent =
                 formData.level + " 난이도의 영어 단어 " +
                 formData.count + "개를 학습할 수 있습니다.";
@@ -832,8 +1043,8 @@ learningForm.addEventListener("submit", function (event) {
     }, 600);
 });
 
-/* 새로운 학습 설정 만들기 */
-restartButton.addEventListener("click", function () {
+/* 학습 설정 초기화 */
+function resetLearningForm() {
     learningForm.reset();
 
     formData.title = "";
@@ -843,23 +1054,73 @@ restartButton.addEventListener("click", function () {
     formData.exampleType = "together";
 
     titleCount.textContent = "0 / 30자";
+
     showFieldError(titleInput, titleError, "");
     showFieldError(countInput, countError, "");
 
     levelValue.value = "중급";
+
     exampleOptions.hidden = true;
     exampleOptions.disabled = true;
+
     exampleOption.setAttribute("aria-expanded", "false");
 
     submitStatus.textContent = "";
+
     showStep(0);
     titleInput.focus();
+}
+
+/* 새로운 학습 설정 만들기 */
+restartButton.addEventListener("click", function () {
+    if (!clearDraft()) {
+        showDraftToast("임시 저장 내용을 삭제하지 못했어요.");
+        return;
+    }
+
+    resetLearningForm();
+});
+
+/* 복구된 학습 설정 이어서 작성하기 */
+function continueDraft() {
+    closeModal(draftDialog);
+
+    learningFlow.scrollIntoView({
+        block: "start"
+    });
+
+    showStep(currentStep, true);
+}
+
+/* 이어서 작성하기 버튼 */
+draftContinue.addEventListener("click", function () {
+    continueDraft();
+});
+
+/* 새로 작성하기 버튼 */
+draftNew.addEventListener("click", function () {
+    if (!clearDraft()) {
+        showDraftToast("임시 저장 내용을 삭제하지 못했어요.");
+        return;
+    }
+
+    closeModal(draftDialog);
+    resetLearningForm();
+});
+
+/* ESC 키로 모달 닫기 */
+draftDialog.addEventListener("cancel", function (event) {
+    event.preventDefault();
+    continueDraft();
 });
 
 /* 페이지를 열면 저장된 설정 표시 */
 loadSavedSettings();
-showStep(0);
 
+/* 작성 중이던 학습 설정 복구 */
+if (!restoreDraft()) {
+    showStep(0);
+}
 
 const wordLearning = document.querySelector("#word-learning");
 const studyComplete = document.querySelector("#study-complete");
