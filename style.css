@@ -1370,9 +1370,20 @@ body.dark h2 {
 
 /* 모달 안내 문구 */
 #draft-dialog-description {
-    margin: 0 0 28px;
+    margin: 0 0 16px;
     font-size: 16px;
     line-height: 1.8;
+}
+
+/* 초기화 안내 문구 */
+#draft-dialog-notice {
+    margin: 0 0 24px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background-color: var(--primary-soft);
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.7;
 }
 
 /* 모달 버튼 배치 */
@@ -1394,6 +1405,11 @@ body.dark h2 {
 
 /* 다크 모드 */
 body.dark #draft-dialog-title {
+    color: var(--dark-ink);
+}
+
+body.dark #draft-dialog-notice {
+    background-color: var(--dark-line);
     color: var(--dark-ink);
 }
 
@@ -1422,6 +1438,11 @@ body.dark .draft-dialog-icon {
 
     #draft-dialog .dialog-actions button {
         width: 100%;
+    }
+
+    #draft-dialog-notice {
+        padding: 10px 12px;
+        font-size: 13px;
     }
 }
 
