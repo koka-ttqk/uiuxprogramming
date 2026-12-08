@@ -583,7 +583,7 @@ function initFilters(filterGroup, onChange) {
 }
 
 /* 학습 설정 필터 적용 */
-initFilters(settingsFilterGroup, function (value) {
+const setSettingsFilter = initFilters(settingsFilterGroup, function (value) {
     selectedLevel = value;
     renderSavedSettings();
 });
@@ -1021,7 +1021,9 @@ learningForm.addEventListener("submit", function (event) {
             savedSettings = updated;
             isStudyConfigured = true;
 
-            renderSavedSettings();
+            /* 학습 설정 저장 후 난이도 필터를 전체로 변경 */
+            setSettingsFilter("전체");
+
             showStep(3, true);
             
             studyReadyMessage.textContent =
