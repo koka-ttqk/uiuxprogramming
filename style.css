@@ -1851,7 +1851,7 @@ body.dark .accordion-trigger:focus-visible { outline-color: var(--primary-light)
     position: relative;
 }
 .study-filter-accordion .accordion-item {
-    position: static;
+    position: relative;
     border: 0;
     background: transparent;
     width: 190px;
@@ -1876,7 +1876,7 @@ body.dark .accordion-trigger:focus-visible { outline-color: var(--primary-light)
     left: 0;
     z-index: 5;
     width: max-content;
-    max-width: 100%;
+    max-width: none;
     box-sizing: border-box;
     padding: 12px;
     background: var(--white);
