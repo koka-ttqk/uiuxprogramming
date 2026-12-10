@@ -1541,3 +1541,524 @@ document.querySelector("#study-detail-close").addEventListener("click", function
     closeModal(studyDetailDialog);
 });
 renderStudies();
+
+/* ========================================
+   미니 테스트
+======================================== */
+
+// 미니 테스트 화면
+const miniTestSection = document.querySelector("#mini-test");
+const miniTestReady = document.querySelector("#mini-test-ready");
+const miniTestContent = document.querySelector("#mini-test-content");
+const miniTestComplete = document.querySelector("#mini-test-complete");
+
+// 테스트 설정
+const miniTestForm = document.querySelector("#mini-test-form");
+const testCountInput = document.querySelector("#test-count");
+const testCountError = document.querySelector("#test-count-error");
+const testSettings = document.querySelector("#test-settings");
+const testReset = document.querySelector("#test-reset");
+
+// 테스트 진행
+const testProgressText = document.querySelector("#test-progress-text");
+const testProgressBar = document.querySelector("#test-progress-bar");
+const testWord = document.querySelector("#test-word");
+const testOptions = document.querySelector("#test-options");
+const testFeedback = document.querySelector("#test-feedback");
+const testCheck = document.querySelector("#test-check");
+const testNext = document.querySelector("#test-next");
+
+// 테스트 결과
+const testResultTitle = document.querySelector("#test-result-title");
+const testScoreValue = document.querySelector("#test-score-value");
+const testScoreMessage = document.querySelector("#test-score-message");
+const testTotalCount = document.querySelector("#test-total-count");
+const testCorrectCount = document.querySelector("#test-correct-count");
+const testWrongCount = document.querySelector("#test-wrong-count");
+const testReviewMessage = document.querySelector("#test-review-message");
+const testWrongList = document.querySelector("#test-wrong-list");
+
+// 테스트 관련 버튼
+const testRepeat = document.querySelector("#test-repeat");
+const testNew = document.querySelector("#test-new");
+const studyTest = document.querySelector("#study-test");
+
+const testLevelRange = document.querySelector("#test-level-range");
+const testLevelValue = document.querySelector("#test-level-value");
+
+// 난이도별 단어 데이터 연결
+const testLevelKeys = {
+    "초급": "beginner",
+    "중급": "intermediate",
+    "고급": "advanced"
+};
+
+// 테스트 상태
+let currentTestLevel = "";
+let testQuestions = [];
+let currentTestIndex = 0;
+let selectedTestAnswer = null;
+let isTestAnswered = false;
+let testAnswers = [];
+
+// 배열을 무작위로 섞기
+function shuffleTestItems(items) {
+    const shuffled = [...items];
+
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [shuffled[i], shuffled[j]] =
+            [shuffled[j], shuffled[i]];
+    }
+
+    return shuffled;
+}
+
+// 난이도에 맞는 단어 선택
+function selectTestWords(level, count) {
+    const words = wordData[testLevelKeys[level]];
+
+    return shuffleTestItems(words).slice(0, count);
+}
+
+// 미니 테스트 문제 생성
+function createTestQuestions(words, level) {
+    const wordPool = wordData[testLevelKeys[level]];
+
+    return shuffleTestItems(words).map(function (item) {
+
+        // 정답을 제외한 중복 없는 단어 뜻
+        const wrongMeanings = [...new Set(
+            wordPool
+                .map(function (word) {
+                    return word.meaning;
+                })
+                .filter(function (meaning) {
+                    return meaning !== item.meaning;
+                })
+        )];
+
+        // 오답 선택지 3개 선택
+        const wrongOptions =
+            shuffleTestItems(wrongMeanings).slice(0, 3);
+
+        // 정답과 오답의 순서 섞기
+        const options = shuffleTestItems([
+            item.meaning,
+            ...wrongOptions
+        ]);
+
+        return {
+            word: item.word,
+            meaning: item.meaning,
+            options: options
+        };
+    });
+}
+
+// 문제 개수 유효성 검사
+function validateTestCount() {
+    const value = testCountInput.value.trim();
+    const count = Number(value);
+
+    let message = "";
+
+    if (value === "") {
+        message = "테스트 문제 개수를 입력해 주세요.";
+    } else if (!Number.isInteger(count) || count < 1 || count > 20) {
+        message = "1~20 사이의 정수를 입력해 주세요.";
+    }
+
+    testCountError.textContent = message;
+
+    testCountInput.setAttribute(
+        "aria-invalid",
+        message ? "true" : "false"
+    );
+
+    return message === "";
+}
+
+// 문제 개수 입력 시 오류 확인
+testCountInput.addEventListener("input", function () {
+    validateTestCount();
+});
+
+// 미니 테스트 설정 제출
+miniTestForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    if (!validateTestCount()) {
+        testCountInput.focus();
+        return;
+    }
+
+    const level = levelValues[Number(testLevelRange.value)];
+
+    const count = Number(testCountInput.value);
+
+    const words = selectTestWords(level, count);
+
+    startMiniTest(words, level);
+});
+
+// 미니 테스트 시작
+function startMiniTest(words, level) {
+    currentTestLevel = level;
+
+    testQuestions = createTestQuestions(words, level);
+
+    beginMiniTest();
+}
+
+// 테스트 난이도 변경
+testLevelRange.addEventListener("input", function () {
+    const level = levelValues[Number(testLevelRange.value)];
+
+    testLevelValue.value = level;
+
+    testLevelRange.setAttribute("aria-valuetext", level);
+});
+
+// 테스트 진행 상태 초기화
+function beginMiniTest() {
+    currentTestIndex = 0;
+    selectedTestAnswer = null;
+    isTestAnswered = false;
+    testAnswers = [];
+
+    miniTestReady.hidden = true;
+    miniTestContent.hidden = false;
+    miniTestComplete.hidden = true;
+
+    testSettings.textContent =
+        `${currentTestLevel} · ${testQuestions.length}문제 · 4지선다형`;
+
+    renderTestQuestion();
+
+    miniTestSection.scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+// 현재 테스트 문제 표시
+function renderTestQuestion() {
+    const question = testQuestions[currentTestIndex];
+
+    selectedTestAnswer = null;
+    isTestAnswered = false;
+
+    // 영어 단어 표시
+    testWord.textContent = question.word;
+
+    // 진행 상태 표시
+    testProgressText.textContent =
+        `${currentTestIndex + 1} / ${testQuestions.length}`;
+
+    testProgressBar.max = testQuestions.length;
+    testProgressBar.value = currentTestIndex + 1;
+
+    // 이전 선택지 및 정답 안내 초기화
+    testOptions.replaceChildren();
+
+    testFeedback.textContent = "";
+    testFeedback.classList.remove(
+        "correct",
+        "incorrect"
+    );
+
+    // 버튼 상태 초기화
+    testCheck.hidden = false;
+    testCheck.disabled = true;
+
+    testNext.hidden = true;
+
+    testNext.textContent =
+        currentTestIndex === testQuestions.length - 1
+            ? "테스트 완료하기"
+            : "다음 문제";
+
+    // 선택지 생성
+    question.options.forEach(function (option, index) {
+        const label = document.createElement("label");
+        label.className = "test-option";
+
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = "test-answer";
+        input.value = option;
+        input.id = `test-option-${index}`;
+
+        const text = document.createElement("span");
+        text.textContent = option;
+
+        label.append(input, text);
+
+        testOptions.appendChild(label);
+
+        // 선택지 선택
+        input.addEventListener("change", function () {
+            selectedTestAnswer = input.value;
+
+            testCheck.disabled = false;
+        });
+    });
+
+    // 현재 문제로 초점 이동
+    testWord.focus({ preventScroll: true });
+}
+
+// 정답 확인
+testCheck.addEventListener("click", function () {
+    if (selectedTestAnswer === null || isTestAnswered) {
+        return;
+    }
+
+    const question = testQuestions[currentTestIndex];
+
+    const isCorrect =
+        selectedTestAnswer === question.meaning;
+
+    isTestAnswered = true;
+
+    // 테스트 응답 기록
+    testAnswers.push({
+        word: question.word,
+        selectedAnswer: selectedTestAnswer,
+        correctAnswer: question.meaning,
+        isCorrect: isCorrect
+    });
+
+    // 정답 및 오답 안내
+    if (isCorrect) {
+        testFeedback.textContent =
+            "정답입니다! 잘했어요.";
+
+        testFeedback.classList.add("correct");
+    } else {
+        testFeedback.textContent =
+            `오답입니다. 정답은 '${question.meaning}'입니다.`;
+
+        testFeedback.classList.add("incorrect");
+    }
+
+    // 선택지 상태 변경
+    const options = testOptions.querySelectorAll(
+        ".test-option"
+    );
+
+    options.forEach(function (option) {
+        const input = option.querySelector("input");
+
+        input.disabled = true;
+
+        // 실제 정답 표시
+        if (input.value === question.meaning) {
+            option.classList.add("correct");
+        }
+
+        // 사용자가 선택한 오답 표시
+        if (
+            input.value === selectedTestAnswer &&
+            !isCorrect
+        ) {
+            option.classList.add("incorrect");
+        }
+    });
+
+    testCheck.hidden = true;
+    testNext.hidden = false;
+
+    testNext.focus();
+});
+
+// 다음 문제 또는 테스트 완료
+testNext.addEventListener("click", function () {
+    if (!isTestAnswered) {
+        return;
+    }
+
+    if (currentTestIndex < testQuestions.length - 1) {
+        currentTestIndex++;
+
+        renderTestQuestion();
+    } else {
+        completeMiniTest();
+    }
+});
+
+// 미니 테스트 완료
+function completeMiniTest() {
+    const total = testQuestions.length;
+
+    const correctCount = testAnswers.filter(
+        function (answer) {
+            return answer.isCorrect;
+        }
+    ).length;
+
+    const wrongAnswers = testAnswers.filter(
+        function (answer) {
+            return !answer.isCorrect;
+        }
+    );
+
+    const wrongCount = wrongAnswers.length;
+
+    const score = Math.round(
+        (correctCount / total) * 100
+    );
+
+    // 테스트 결과 화면 표시
+    miniTestReady.hidden = true;
+    miniTestContent.hidden = true;
+    miniTestComplete.hidden = false;
+
+    // 점수 및 정답률 표시
+    testScoreValue.textContent = `${score}점`;
+
+    testScoreMessage.textContent =
+        `정답률 ${score}%`;
+
+    testTotalCount.textContent = `${total}개`;
+    testCorrectCount.textContent = `${correctCount}개`;
+    testWrongCount.textContent = `${wrongCount}개`;
+
+    // 이전 오답 목록 초기화
+    testWrongList.replaceChildren();
+
+    // 모든 문제를 맞힌 경우
+    if (wrongCount === 0) {
+        testReviewMessage.textContent =
+            "모든 문제를 맞혔어요!";
+
+        testWrongList.hidden = true;
+    } else {
+        testReviewMessage.textContent =
+            "틀린 단어를 다시 확인해 보세요.";
+
+        testWrongList.hidden = false;
+
+        wrongAnswers.forEach(function (answer) {
+            const item = document.createElement("li");
+            item.className = "test-wrong-item";
+
+            const word = document.createElement("strong");
+            word.textContent = answer.word;
+
+            const selected = document.createElement("p");
+            selected.className = "wrong-answer";
+            selected.textContent =
+                `내가 선택한 답: ${answer.selectedAnswer}`;
+
+            const correct = document.createElement("p");
+            correct.className = "correct-answer";
+            correct.textContent =
+                `정답: ${answer.correctAnswer}`;
+
+            item.append(word, selected, correct);
+
+            testWrongList.appendChild(item);
+        });
+    }
+
+    miniTestSection.scrollIntoView({
+        behavior: "smooth"
+    });
+
+    testResultTitle.focus({
+        preventScroll: true
+    });
+}
+
+// 미니 테스트 설정 화면으로 돌아가기
+function resetMiniTest() {
+    miniTestReady.hidden = false;
+    miniTestContent.hidden = true;
+    miniTestComplete.hidden = true;
+
+    currentTestLevel = "";
+    testQuestions = [];
+    currentTestIndex = 0;
+    selectedTestAnswer = null;
+    isTestAnswered = false;
+    testAnswers = [];
+
+    miniTestForm.reset();
+
+    testLevelValue.value = levelValues[Number(testLevelRange.value)];
+
+    testLevelRange.setAttribute(
+        "aria-valuetext",
+        testLevelValue.value
+    );
+
+    testCountError.textContent = "";
+
+    testCountInput.removeAttribute("aria-invalid");
+
+    miniTestSection.scrollIntoView({
+        behavior: "smooth"
+    });
+
+    testLevelRange.focus({
+        preventScroll: true
+    });
+}
+
+// 동일한 단어로 다시 풀기
+testRepeat.addEventListener("click", function () {
+    // 문제 및 선택지 순서 다시 섞기
+    testQuestions = shuffleTestItems(testQuestions)
+        .map(function (question) {
+            return {
+                ...question,
+                options: shuffleTestItems(question.options)
+            };
+        });
+
+    beginMiniTest();
+});
+
+// 새로운 테스트
+testNew.addEventListener("click", function () {
+    resetMiniTest();
+});
+
+// 테스트 진행 중 설정 다시 하기
+testReset.addEventListener("click", function () {
+    const confirmed = window.confirm(
+        "현재 진행 중인 테스트 내용이 초기화됩니다. 설정을 다시 하시겠습니까?"
+    );
+
+    if (confirmed) {
+        resetMiniTest();
+    }
+});
+
+// 학습한 단어로 미니 테스트 시작
+studyTest.addEventListener("click", function () {
+    if (selectedWords.length === 0) {
+        return;
+    }
+
+    // 진행 중인 테스트가 있는 경우
+    if (!miniTestContent.hidden) {
+        const confirmed = window.confirm(
+            "진행 중인 미니 테스트가 있습니다. 학습한 단어로 새로운 테스트를 시작하시겠습니까?"
+        );
+
+        if (!confirmed) {
+            return;
+        }
+    }
+
+    const words = [...selectedWords];
+
+    const level = formData.level;
+
+    window.location.hash = "mini-test";
+
+    startMiniTest(words, level);
+});
