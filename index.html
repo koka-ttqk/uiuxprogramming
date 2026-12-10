@@ -437,6 +437,13 @@
       <!-- 실제 학습 화면 -->
       <div id="study-content" hidden>
 
+        <!-- 학습 진행 상황 임시 저장 안내 -->
+        <div class="draft-notice">
+          <p id="study-draft-status"
+            role="status"
+            aria-live="polite"></p>
+        </div>
+
         <div class="study-header">
           <p id="study-settings"></p>
 
@@ -506,6 +513,66 @@
         </div>
       </div>
     </section>
+
+    <!-- 학습 진행 상황 복구 -->
+    <dialog id="study-restore-dialog"
+            class="modal"
+            aria-labelledby="study-restore-title"
+            aria-describedby="study-restore-description">
+
+      <h2 id="study-restore-title">
+        진행 중인 학습이 있어요!
+      </h2>
+
+      <p id="study-restore-description">
+        이전에 학습하던 내용을 이어서 진행할 수 있어요.
+      </p>
+
+      <div class="summary-list">
+
+        <div>
+          <span>학습 설정 이름</span>
+          <strong id="restore-study-name"></strong>
+        </div>
+
+        <div>
+          <span>단어 난이도</span>
+          <strong id="restore-study-level"></strong>
+        </div>
+
+        <div>
+          <span>학습 위치</span>
+          <strong id="restore-study-progress"></strong>
+        </div>
+
+        <div>
+          <span>확인한 단어</span>
+          <strong id="restore-study-count"></strong>
+        </div>
+
+      </div>
+
+      <p>
+        새로 시작하면 이전 학습 진행 상황이 초기화됩니다.
+      </p>
+
+      <div class="dialog-actions">
+
+        <button id="study-restore-continue"
+                type="button"
+                autofocus>
+          이어서 학습하기
+        </button>
+
+        <button id="study-restore-new"
+                class="button-secondary"
+                type="button">
+          새로 시작하기
+        </button>
+
+      </div>
+
+    </dialog>
 
     <!-- 학습 중 설정 확인 -->
     <dialog id="study-settings-dialog" class="modal" aria-labelledby="study-settings-title">

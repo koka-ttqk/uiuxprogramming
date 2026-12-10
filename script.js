@@ -1119,11 +1119,6 @@ draftDialog.addEventListener("cancel", function (event) {
 /* 페이지를 열면 저장된 설정 표시 */
 loadSavedSettings();
 
-/* 작성 중이던 학습 설정 복구 */
-if (!restoreDraft()) {
-    showStep(0);
-}
-
 const wordLearning = document.querySelector("#word-learning");
 const studyComplete = document.querySelector("#study-complete");
 
@@ -1169,6 +1164,238 @@ let isStudyConfigured = false;
 let selectedWords = [];
 let currentWordIndex = 0;
 let revealedWords = [];
+let revealedExamples = [];
+
+/* 현재 진행 중인 학습 설정 */
+let activeStudySettings = null;
+
+/* 복구할 학습 진행 상황 */
+let pendingStudyDraft = null;
+
+/* 학습 진행 상황 임시 저장 */
+const studyDraftKey = "wordmate-study-draft-v1";
+const studyDraftStatus = document.querySelector("#study-draft-status");
+
+/* 학습 진행 상황 복구 모달 */
+const studyRestoreDialog = document.querySelector("#study-restore-dialog");
+const studyRestoreContinue = document.querySelector("#study-restore-continue");
+const studyRestoreNew = document.querySelector("#study-restore-new");
+
+/* 학습 진행 상황 임시 저장 */
+function saveStudyDraft() {
+    if (!activeStudySettings || selectedWords.length === 0) {
+        return;
+    }
+
+    const draft = {
+        settings: { ...activeStudySettings },
+        words: selectedWords,
+        currentIndex: currentWordIndex,
+        revealedWords: revealedWords,
+        revealedExamples: revealedExamples
+    };
+
+    try {
+        sessionStorage.setItem(
+            studyDraftKey,
+            JSON.stringify(draft)
+        );
+
+        studyDraftStatus.textContent = "";
+
+    } catch (error) {
+        console.error("학습 진행 상황 저장 오류:", error);
+
+        studyDraftStatus.textContent =
+            "학습 진행 상황을 임시 저장하지 못했어요. 새로고침하면 학습 내용이 사라질 수 있어요.";
+    }
+}
+
+/* 학습 진행 상황 임시 저장 내용 삭제 */
+function clearStudyDraft() {
+    try {
+        sessionStorage.removeItem(studyDraftKey);
+
+        studyDraftStatus.textContent = "";
+
+        return true;
+
+    } catch (error) {
+        console.error("학습 진행 상황 삭제 오류:", error);
+
+        studyDraftStatus.textContent =
+            "이전 학습 기록을 삭제하지 못했어요.";
+
+        return false;
+    }
+}
+
+/* 임시 저장된 학습 진행 상황 불러오기 */
+function loadStudyDraft() {
+    try {
+        const savedDraft = sessionStorage.getItem(studyDraftKey);
+
+        if (!savedDraft) {
+            return null;
+        }
+
+        const draft = JSON.parse(savedDraft);
+
+        /* 저장된 데이터 유효성 확인 */
+        if (
+            !draft ||
+            !draft.settings ||
+            !["초급", "중급", "고급"].includes(draft.settings.level) ||
+            !Array.isArray(draft.words) ||
+            draft.words.length === 0 ||
+            !Number.isInteger(draft.currentIndex) ||
+            draft.currentIndex < 0 ||
+            draft.currentIndex >= draft.words.length ||
+            !Array.isArray(draft.revealedWords) ||
+            !Array.isArray(draft.revealedExamples) ||
+            draft.revealedWords.length !== draft.words.length ||
+            draft.revealedExamples.length !== draft.words.length
+        ) {
+            clearStudyDraft();
+            return null;
+        }
+
+        return draft;
+
+    } catch (error) {
+        console.error("학습 진행 상황 불러오기 오류:", error);
+
+        clearStudyDraft();
+
+        return null;
+    }
+}
+
+/* 학습 진행 상황 복구 모달 표시 */
+function restoreStudyDraft() {
+    const draft = loadStudyDraft();
+
+    if (!draft) {
+        return false;
+    }
+
+    pendingStudyDraft = draft;
+
+    const confirmedCount = draft.revealedWords.filter(
+        function (revealed) {
+            return revealed === true;
+        }
+    ).length;
+
+    document.querySelector("#restore-study-name").textContent =
+        draft.settings.title;
+
+    document.querySelector("#restore-study-level").textContent =
+        draft.settings.level;
+
+    document.querySelector("#restore-study-progress").textContent =
+        `${draft.currentIndex + 1} / ${draft.words.length}`;
+
+    document.querySelector("#restore-study-count").textContent =
+        `${confirmedCount}개 / ${draft.words.length}개`;
+
+    openModal(studyRestoreDialog);
+
+    return true;
+}
+
+/* 이전 학습 이어서 진행하기 */
+function continueStudyDraft() {
+    if (!pendingStudyDraft) {
+        return;
+    }
+
+    const draft = pendingStudyDraft;
+
+    /* 학습 조건 복구 */
+    activeStudySettings = { ...draft.settings };
+
+    /* 학습 진행 상황 복구 */
+    selectedWords = [...draft.words];
+
+    currentWordIndex = draft.currentIndex;
+
+    revealedWords = [...draft.revealedWords];
+
+    revealedExamples = [...draft.revealedExamples];
+
+    isStudyConfigured = true;
+
+    /* 학습 화면 표시 */
+    studyReady.hidden = true;
+    studyComplete.hidden = true;
+    studyContent.hidden = false;
+
+    studySettings.textContent =
+        `${activeStudySettings.level} · ${selectedWords.length}개 · 예문 학습 ${
+            activeStudySettings.example ? "포함" : "미포함"
+        }`;
+
+    pendingStudyDraft = null;
+
+    closeModal(studyRestoreDialog);
+
+    /* 복구된 단어 화면 표시 */
+    renderWord();
+
+    wordLearning.scrollIntoView({
+        block: "start"
+    });
+
+    /* 학습 화면으로 초점 이동 */
+    studyWord.setAttribute("tabindex", "-1");
+
+    studyWord.focus({
+        preventScroll: true
+    });
+}
+
+/* 이어서 학습하기 버튼 */
+studyRestoreContinue.addEventListener("click", function () {
+    continueStudyDraft();
+});
+
+/* 새로운 학습 시작하기 */
+studyRestoreNew.addEventListener("click", function () {
+    if (!clearStudyDraft()) {
+        alert("이전 학습 기록을 삭제하지 못했어요. 다시 시도해 주세요.");
+        return;
+    }
+
+    pendingStudyDraft = null;
+    activeStudySettings = null;
+
+    selectedWords = [];
+    currentWordIndex = 0;
+    revealedWords = [];
+    revealedExamples = [];
+
+    isStudyConfigured = false;
+
+    studyReady.hidden = false;
+    studyContent.hidden = true;
+    studyComplete.hidden = true;
+
+    closeModal(studyRestoreDialog);
+
+    learningFlow.scrollIntoView({
+        block: "start"
+    });
+
+    showStep(currentStep, true);
+});
+
+/* ESC 키로 학습 복구 모달 닫기 */
+studyRestoreDialog.addEventListener("cancel", function (event) {
+    event.preventDefault();
+
+    continueStudyDraft();
+});
 
 studyReadyButton.addEventListener("click", function () {
     if (!isStudyConfigured) {
@@ -1188,7 +1415,7 @@ function selectRandomWords() {
         "고급": "advanced"
     };
 
-    const level = levelKeys[formData.level];
+    const level = levelKeys[activeStudySettings.level];
     const words = [...wordData[level]];
 
     for (let i = words.length - 1; i > 0; i--) {
@@ -1196,7 +1423,7 @@ function selectRandomWords() {
         [words[i], words[j]] = [words[j], words[i]];
     }
 
-    return words.slice(0, formData.count);
+    return words.slice(0, activeStudySettings.count);
 }
 
 // 학습 화면 표시
@@ -1209,16 +1436,27 @@ function renderWord() {
     studyTranslation.textContent = currentWord.translation;
 
     const revealed = revealedWords[currentWordIndex];
+    const exampleRevealed = revealedExamples[currentWordIndex];
 
     studyMeaning.hidden = !revealed;
     showMeaning.hidden = revealed;
 
-    exampleArea.hidden = !formData.example || !revealed;
+    exampleArea.hidden =
+        !activeStudySettings.example || !revealed;
 
-    const showTogether = formData.exampleType === "together";
+    const showTogether =
+        activeStudySettings.exampleType === "together";
 
-    exampleContent.hidden = !revealed || !showTogether;
-    showExample.hidden = !revealed || showTogether;
+    exampleContent.hidden =
+        !activeStudySettings.example ||
+        !revealed ||
+        (!showTogether && !exampleRevealed);
+
+    showExample.hidden =
+        !activeStudySettings.example ||
+        !revealed ||
+        showTogether ||
+        exampleRevealed;
 
     studyProgressText.textContent =
         `${currentWordIndex + 1} / ${selectedWords.length}`;
@@ -1232,16 +1470,30 @@ function renderWord() {
         currentWordIndex === selectedWords.length - 1
             ? "학습 완료하기"
             : "다음 단어";
+
+    /* 현재 학습 진행 상황 임시 저장 */
+    saveStudyDraft();
 }
 
 // 학습 시작
-function startStudy(useNewWords = true) {
+function startStudy(
+    useNewWords = true,
+    settings = formData
+) {
+    /* 현재 학습 조건 별도 관리 */
+    activeStudySettings = { ...settings };
+
     if (useNewWords) {
         selectedWords = selectRandomWords();
     }
 
     currentWordIndex = 0;
-    revealedWords = Array(selectedWords.length).fill(false);
+
+    revealedWords =
+        Array(selectedWords.length).fill(false);
+
+    revealedExamples =
+        Array(selectedWords.length).fill(false);
 
     studyComplete.hidden = true;
 
@@ -1249,8 +1501,8 @@ function startStudy(useNewWords = true) {
     studyContent.hidden = false;
 
     studySettings.textContent =
-        `${formData.level} · ${selectedWords.length}개 · 예문 학습 ${
-            formData.example ? "포함" : "미포함"
+        `${activeStudySettings.level} · ${selectedWords.length}개 · 예문 학습 ${
+            activeStudySettings.example ? "포함" : "미포함"
         }`;
 
     renderWord();
@@ -1266,8 +1518,9 @@ showMeaning.addEventListener("click", () => {
 
 // 예문 확인
 showExample.addEventListener("click", () => {
-    exampleContent.hidden = false;
-    showExample.hidden = true;
+    revealedExamples[currentWordIndex] = true;
+
+    renderWord();
 });
 
 // 이전 단어
@@ -1295,16 +1548,23 @@ document.querySelector("#begin-study").addEventListener("click", () => {
 
 // 같은 단어 다시 학습
 document.querySelector("#study-repeat").addEventListener("click", () => {
-    startStudy(false);
+    startStudy(false, activeStudySettings);
 });
 
 // 새로운 단어 학습
 document.querySelector("#study-new").addEventListener("click", () => {
-    startStudy(true);
+    startStudy(true, activeStudySettings);
 });
 
 // 학습 설정 초기화 화면으로 이동
 function returnToSettings() {
+    if (!clearStudyDraft()) {
+        alert("이전 학습 기록을 삭제하지 못했어요. 다시 시도해 주세요.");
+        return;
+    }
+
+    activeStudySettings = null;
+
     isStudyConfigured = false;
 
     studyContent.hidden = true;
@@ -1325,9 +1585,11 @@ document.querySelector("#study-reset").addEventListener("click", returnToSetting
 
 document.querySelector("#study-settings-button").addEventListener("click", () => {
     document.querySelector("#study-settings-summary").innerHTML =
-        `<strong>단어</strong> ${formData.count}개 / <strong>난이도</strong> ${formData.level} / <strong>예문 학습</strong> ${
-            formData.example
-                ? (formData.exampleType === "together"
+        `<strong>단어</strong> ${activeStudySettings.count}개 /
+         <strong>난이도</strong> ${activeStudySettings.level} /
+         <strong>예문 학습</strong> ${
+            activeStudySettings.example
+                ? (activeStudySettings.exampleType === "together"
                     ? "뜻과 예문 함께 보기"
                     : "뜻 확인 후 예문 보기")
                 : "미포함"
@@ -1355,6 +1617,11 @@ const reviewUnfinished = document.querySelector("#review-unfinished");
 const finishAnyway = document.querySelector("#finish-anyway");
 
 function completeStudy() {
+    if (!clearStudyDraft()) {
+        alert("학습 기록을 삭제하지 못했어요. 다시 시도해 주세요.");
+        return;
+    }
+
     studyReady.hidden = true;
     studyContent.hidden = true;
     studyComplete.hidden = false;
@@ -2056,9 +2323,32 @@ studyTest.addEventListener("click", function () {
 
     const words = [...selectedWords];
 
-    const level = formData.level;
+    const level = activeStudySettings.level;
 
     window.location.hash = "mini-test";
 
     startMiniTest(words, level);
 });
+
+/* ========================================
+   페이지 초기 복구
+======================================== */
+
+/* 작성 중이던 학습 설정 복구 */
+if (!restoreDraft()) {
+    showStep(0);
+}
+
+/* 학습 설정 복구 모달이 열려 있는 경우 */
+if (draftDialog.open) {
+
+    /* 기존 복구 모달이 닫힌 후 학습 복구 */
+    draftDialog.addEventListener("close", function () {
+        restoreStudyDraft();
+    }, { once: true });
+
+} else {
+
+    /* 진행 중이던 영어 단어 학습 복구 */
+    restoreStudyDraft();
+}

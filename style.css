@@ -2362,6 +2362,54 @@ body.dark #mini-test-ready {
     }
 }
 
+/* 학습 진행 상황 복구 모달 */
+#study-restore-dialog .summary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 20px 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background-color: var(--primary-soft);
+}
+
+/* 학습 정보 항목 배치 */
+#study-restore-dialog .summary-list > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+#study-restore-dialog .summary-list span {
+    flex-shrink: 0;
+}
+
+#study-restore-dialog .summary-list strong {
+    min-width: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+/* 학습 복구 모달 다크 모드 */
+body.dark #study-restore-dialog .summary-list {
+    background-color: #59482C;
+}
+
+/* 학습 복구 모달 모바일 */
+@media (max-width: 480px) {
+    #study-restore-dialog .summary-list {
+        padding: 12px;
+        gap: 10px;
+    }
+
+    #study-restore-dialog .summary-list > div {
+        gap: 8px;
+        font-size: 14px;
+    }
+}
+
 /* ========================================
    미니 테스트 - 다크 모드
 ======================================== */
