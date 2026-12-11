@@ -2628,3 +2628,210 @@ body.dark .test-option:has(input:focus-visible) {
         font-size: 14px;
     }
 }
+
+/* ========================================
+   영어 단어 학습 완료 결과
+======================================== */
+
+/* 학습 완료 제목 및 안내 */
+#study-result-title,
+#study-complete-message {
+    text-align: center;
+}
+
+/* 단어 확인율 */
+.study-score p {
+    margin: 0;
+    color: var(--muted-warm);
+    font-weight: 600;
+}
+
+#study-score-value {
+    display: block;
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--heading);
+}
+
+/* 단어 확인율 진행 바 */
+#study-result-progress {
+    display: block;
+    width: 100%;
+    height: 12px;
+    margin-top: 16px;
+
+    appearance: none;
+    border: none;
+    border-radius: 999px;
+    background-color: var(--line);
+
+    overflow: hidden;
+}
+
+#study-result-progress::-webkit-progress-bar {
+    background-color: var(--line);
+    border-radius: 999px;
+}
+
+#study-result-progress::-webkit-progress-value {
+    background-color: var(--primary);
+    border-radius: 999px;
+}
+
+#study-result-progress::-moz-progress-bar {
+    background-color: var(--primary);
+    border-radius: 999px;
+}
+
+/* 확인 및 미확인 단어 개수 */
+#study-confirmed-count {
+    color: var(--success);
+}
+
+#study-unconfirmed-count {
+    color: var(--danger);
+}
+
+/* 미확인 단어 영역 */
+#study-review {
+    margin-top: 32px;
+}
+
+#study-review h4 {
+    margin-bottom: 8px;
+    font-size: 20px;
+    color: var(--heading);
+}
+
+#study-review-message {
+    margin-top: 0;
+    color: var(--muted);
+}
+
+/* 미확인 단어 목록 */
+#study-unconfirmed-list {
+    display: grid;
+    gap: 12px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* 개별 미확인 단어 카드 */
+.study-unconfirmed-item {
+    padding: 16px 20px;
+
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background-color: var(--white);
+
+    overflow-wrap: anywhere;
+}
+
+.study-unconfirmed-item strong {
+    font-size: 20px;
+    color: var(--heading);
+}
+
+/* 숨김 상태 유지 */
+#study-unconfirmed-list[hidden] {
+    display: none;
+}
+
+/* 학습 완료 후 버튼 배치 */
+#study-complete .study-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+#study-complete .study-actions button {
+    width: 100%;
+    white-space: normal;
+}
+
+/* 학습 완료 제목 초점 표시 */
+#study-result-title:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+/* ========================================
+   영어 단어 학습 완료 결과 - 다크 모드
+======================================== */
+
+body.dark #study-score-value,
+body.dark #study-review h4,
+body.dark .study-unconfirmed-item strong {
+    color: var(--dark-ink);
+}
+
+body.dark .study-score p,
+body.dark #study-review-message {
+    color: var(--dark-muted);
+}
+
+body.dark #study-confirmed-count {
+    color: #8DE0AA;
+}
+
+body.dark #study-unconfirmed-count {
+    color: #FFB3BE;
+}
+
+body.dark #study-result-progress,
+body.dark #study-result-progress::-webkit-progress-bar {
+    background-color: var(--dark-line);
+}
+
+body.dark .study-unconfirmed-item {
+    background-color: var(--dark-input);
+    border-color: var(--dark-line);
+}
+
+body.dark #study-result-title:focus-visible {
+    outline-color: var(--primary-light);
+}
+
+/* ========================================
+   영어 단어 학습 완료 결과 - 모바일
+======================================== */
+
+@media (max-width: 768px) {
+
+    #study-score-value {
+        font-size: 40px;
+    }
+
+    #study-complete .study-actions {
+        grid-template-columns: 1fr;
+    }
+
+    #study-complete .study-actions button {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .study-score {
+        padding: 16px;
+    }
+
+    #study-score-value {
+        font-size: 36px;
+    }
+
+    .study-unconfirmed-item {
+        padding: 12px 16px;
+    }
+
+    .study-unconfirmed-item strong {
+        font-size: 18px;
+    }
+
+    #study-review h4 {
+        font-size: 18px;
+    }
+}

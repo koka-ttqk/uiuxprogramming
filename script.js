@@ -1139,6 +1139,18 @@ const studyProgressText = document.querySelector("#study-progress-text");
 const studyProgressBar = document.querySelector("#study-progress-bar");
 const studySettings = document.querySelector("#study-settings");
 
+/* 학습 완료 결과 */
+const studyResultTitle = document.querySelector("#study-result-title");
+const studyScoreValue = document.querySelector("#study-score-value");
+const studyResultProgress = document.querySelector("#study-result-progress");
+
+const studyTotalCount = document.querySelector("#study-total-count");
+const studyConfirmedCount = document.querySelector("#study-confirmed-count");
+const studyUnconfirmedCount = document.querySelector("#study-unconfirmed-count");
+
+const studyReviewMessage = document.querySelector("#study-review-message");
+const studyUnconfirmedList = document.querySelector("#study-unconfirmed-list");
+
 /* 공통 모달 열기 및 닫기 */
 function openModal(dialog) {
     if (!dialog.open) {
@@ -1182,7 +1194,7 @@ const studyRestoreContinue = document.querySelector("#study-restore-continue");
 const studyRestoreNew = document.querySelector("#study-restore-new");
 
 /* 학습 진행 상황 임시 저장 */
-function saveStudyDraft() {
+function saveStudyDraft(completed = false) {
     if (!activeStudySettings || selectedWords.length === 0) {
         return;
     }
@@ -1192,7 +1204,8 @@ function saveStudyDraft() {
         words: selectedWords,
         currentIndex: currentWordIndex,
         revealedWords: revealedWords,
-        revealedExamples: revealedExamples
+        revealedExamples: revealedExamples,
+        completed: completed
     };
 
     try {
@@ -1271,12 +1284,40 @@ function loadStudyDraft() {
     }
 }
 
-/* 학습 진행 상황 복구 모달 표시 */
+/* 학습 완료 결과 복구 */
+function restoreStudyResult(draft) {
+    /* 학습 조건 복구 */
+    activeStudySettings = { ...draft.settings };
+
+    /* 학습 결과 데이터 복구 */
+    selectedWords = [...draft.words];
+    currentWordIndex = draft.currentIndex;
+    revealedWords = [...draft.revealedWords];
+    revealedExamples = [...draft.revealedExamples];
+
+    isStudyConfigured = true;
+
+    /* 학습 완료 화면 표시 */
+    studyReady.hidden = true;
+    studyContent.hidden = true;
+    studyComplete.hidden = false;
+
+    /* 학습 결과 표시 */
+    renderStudyResult();
+}
+
+/* 학습 진행 상황 및 완료 결과 복구 */
 function restoreStudyDraft() {
     const draft = loadStudyDraft();
 
     if (!draft) {
         return false;
+    }
+
+    /* 학습을 완료한 경우 결과 화면 복구 */
+    if (draft.completed === true) {
+        restoreStudyResult(draft);
+        return true;
     }
 
     pendingStudyDraft = draft;
@@ -1616,20 +1657,92 @@ const unfinishedMessage = document.querySelector("#unfinished-message");
 const reviewUnfinished = document.querySelector("#review-unfinished");
 const finishAnyway = document.querySelector("#finish-anyway");
 
-function completeStudy() {
-    if (!clearStudyDraft()) {
-        alert("학습 기록을 삭제하지 못했어요. 다시 시도해 주세요.");
-        return;
-    }
+/* 학습 완료 결과 표시 */
+function renderStudyResult() {
+    const total = selectedWords.length;
 
+    /* 확인한 단어 개수 */
+    const confirmedCount = revealedWords.filter(
+        revealed => revealed === true
+    ).length;
+
+    /* 미확인 단어 목록 */
+    const unconfirmedWords = selectedWords.filter(
+        (word, index) => !revealedWords[index]
+    );
+
+    const unconfirmedCount = unconfirmedWords.length;
+
+    /* 단어 확인율 계산 */
+    const score = total > 0
+        ? Math.round((confirmedCount / total) * 100)
+        : 0;
+
+    /* 학습 완료 메시지 */
+    document.querySelector("#study-complete-message").textContent =
+        `${total}개의 영어 단어 중 ${confirmedCount}개의 뜻을 확인했어요.`;
+
+    /* 단어 확인율 표시 */
+    studyScoreValue.textContent = `${score}%`;
+    studyResultProgress.value = score;
+
+    /* 학습 결과 요약 */
+    studyTotalCount.textContent = `${total}개`;
+    studyConfirmedCount.textContent = `${confirmedCount}개`;
+    studyUnconfirmedCount.textContent = `${unconfirmedCount}개`;
+
+    /* 이전 미확인 단어 목록 초기화 */
+    studyUnconfirmedList.replaceChildren();
+
+    /* 미확인 단어 표시 */
+    if (unconfirmedCount === 0) {
+        studyReviewMessage.textContent =
+            "모든 단어의 뜻을 확인했어요!";
+
+        studyUnconfirmedList.hidden = true;
+
+    } else {
+        studyReviewMessage.textContent =
+            "아직 뜻을 확인하지 않은 단어예요.";
+
+        studyUnconfirmedList.hidden = false;
+
+        unconfirmedWords.forEach(word => {
+            const item = document.createElement("li");
+            item.className = "study-unconfirmed-item";
+
+            const wordName = document.createElement("strong");
+            wordName.textContent = word.word;
+
+            item.appendChild(wordName);
+
+            studyUnconfirmedList.appendChild(item);
+        });
+    }
+}
+
+/* 학습 완료 */
+function completeStudy() {
+    /* 학습 완료 상태 저장 */
+    saveStudyDraft(true);
+
+    /* 학습 완료 화면 표시 */
     studyReady.hidden = true;
     studyContent.hidden = true;
     studyComplete.hidden = false;
 
-    document.querySelector("#study-complete-message").textContent =
-        `${selectedWords.length}개의 영어 단어 학습을 완료했습니다.`;
+    /* 학습 결과 계산 및 표시 */
+    renderStudyResult();
 
-    wordLearning.scrollIntoView({ behavior: "smooth" });
+    /* 학습 완료 화면으로 이동 */
+    wordLearning.scrollIntoView({
+        behavior: "smooth"
+    });
+
+    /* 학습 완료 제목으로 초점 이동 */
+    studyResultTitle.focus({
+        preventScroll: true
+    });
 }
 
 function checkUnfinishedWords() {
