@@ -2067,18 +2067,19 @@ body.dark #study-empty { border-color: var(--dark-line); }
 
 /* 테스트 문제 카드 */
 .test-question-card {
-    margin-top: 24px;
+    margin-top: 12px;
+    padding: 16px 24px;
 }
 
 .test-question-card > p {
-    margin-top: 0;
+    margin: 0 0 8px;
     text-align: center;
     color: var(--muted);
 }
 
 #test-word {
-    margin: 24px 0 32px;
-    font-size: 40px;
+    margin: 8px 0 12px;
+    font-size: 36px;
     font-weight: 700;
     text-align: center;
     color: var(--heading);
@@ -2094,14 +2095,15 @@ body.dark #study-empty { border-color: var(--dark-line); }
 }
 
 .test-answer-group legend {
-    margin-bottom: 12px;
+    margin-bottom: 8px;
     font-weight: 700;
 }
 
 /* 선택지 목록 */
 .test-options {
     display: grid;
-    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
 }
 
 /* 개별 선택지 */
@@ -2110,7 +2112,7 @@ body.dark #study-empty { border-color: var(--dark-line); }
     align-items: center;
     gap: 12px;
 
-    padding: 16px 20px;
+    padding: 10px 16px;
 
     border: 1px solid var(--input-line);
     border-radius: var(--radius-button);
@@ -2201,8 +2203,8 @@ body.dark #study-empty { border-color: var(--dark-line); }
     display: flex;
     justify-content: flex-end;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 24px;
+    gap: 8px;
+    margin-top: 12px;
 }
 
 .test-actions button {
@@ -2210,9 +2212,37 @@ body.dark #study-empty { border-color: var(--dark-line); }
 }
 
 /* 테스트 결과 화면 */
-#mini-test-complete > h3,
-#mini-test-complete > p {
+#mini-test-complete {
+    padding: 16px 24px;
+}
+
+#mini-test-complete > h3 {
+    margin: 0 0 6px;
     text-align: center;
+}
+
+#mini-test-complete > p {
+    margin: 0;
+    text-align: center;
+}
+
+/* 미니 테스트 점수 카드 */
+#mini-test-complete .test-score {
+    margin: 12px 0;
+    padding: 12px 20px;
+}
+
+/* 미니 테스트 진행 화면 여백 */
+#mini-test .learning-heading p {
+    margin-bottom: 12px;
+}
+
+#mini-test-content .study-header {
+    margin-bottom: 12px;
+}
+
+#mini-test-content .study-progress {
+    margin-bottom: 12px;
 }
 
 /* 테스트 점수 */
@@ -2229,8 +2259,9 @@ body.dark #study-empty { border-color: var(--dark-line); }
 
 #test-score-value {
     display: block;
-    font-size: 48px;
+    font-size: 40px;
     font-weight: 700;
+    line-height: 1.3;
     color: var(--heading);
 }
 
@@ -2261,6 +2292,12 @@ body.dark #study-empty { border-color: var(--dark-line); }
     text-align: center;
 }
 
+/* 미니 테스트 결과 요약 카드 */
+#mini-test-complete .test-result-summary > div {
+    padding: 10px 12px;
+    gap: 4px;
+}
+
 .test-result-summary span {
     font-size: 14px;
     color: var(--muted);
@@ -2281,32 +2318,40 @@ body.dark #study-empty { border-color: var(--dark-line); }
 
 /* 오답 확인 영역 */
 #test-review {
-    margin-top: 32px;
+    margin-top: 16px;
 }
 
 #test-review h4 {
-    margin-bottom: 8px;
-    font-size: 20px;
+    margin: 0 0 4px;
+    font-size: 18px;
     color: var(--heading);
 }
 
 #test-review-message {
-    margin-top: 0;
+    margin: 0;
+    font-size: 15px;
     color: var(--muted);
 }
 
 /* 오답 목록 */
 #test-wrong-list {
     display: grid;
-    gap: 12px;
-    margin: 16px 0 0;
+    gap: 8px;
+    margin: 8px 0 0;
     padding: 0;
     list-style: none;
+
+    max-height: 160px;
+    overflow-y: auto;
 }
 
 /* 개별 오답 카드 */
 .test-wrong-item {
-    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 12px;
+
+    padding: 10px 16px;
 
     border: 1px solid var(--line);
     border-radius: var(--radius-card);
@@ -2316,15 +2361,16 @@ body.dark #study-empty { border-color: var(--dark-line); }
 }
 
 .test-wrong-item strong {
+    grid-column: 1 / -1;
     display: block;
-    margin-bottom: 8px;
-    font-size: 20px;
+    margin: 0;
+    font-size: 18px;
     color: var(--heading);
 }
 
 .test-wrong-item p {
-    margin: 4px 0;
-    font-size: 16px;
+    margin: 0;
+    font-size: 14px;
 }
 
 .test-wrong-item .wrong-answer {
@@ -2365,6 +2411,12 @@ body.dark #study-empty { border-color: var(--dark-line); }
 #mini-test-ready h3 {
     margin-top: 16px;
     margin-bottom: 4px;
+}
+
+/* 테스트 결과 화면 버튼 */
+#mini-test-complete .test-actions {
+    margin-top: 12px;
+    gap: 8px;
 }
 
 body.dark #mini-test-ready {
@@ -2414,6 +2466,18 @@ body.dark #study-restore-dialog .summary-list {
     background-color: #59482C;
 }
 
+/* 미니 테스트 모바일 선택지 배치 */
+@media (max-width: 768px) {
+    .test-options {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .test-question-card {
+        padding: 16px;
+    }
+}
+
 /* 학습 복구 모달 모바일 */
 @media (max-width: 480px) {
     #study-restore-dialog .summary-list {
@@ -2424,6 +2488,20 @@ body.dark #study-restore-dialog .summary-list {
     #study-restore-dialog .summary-list > div {
         gap: 8px;
         font-size: 14px;
+    }
+
+    /* 모바일 테스트 결과 화면 */
+    #mini-test-complete {
+        padding: 16px;
+    }
+
+    .test-wrong-item {
+        grid-template-columns: 1fr;
+        padding: 12px;
+    }
+
+    #test-wrong-list {
+        max-height: 200px;
     }
 }
 
