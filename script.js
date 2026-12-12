@@ -1,45 +1,82 @@
 const serviceName = "WordMate";
-let isSubscribed = false;
-let submitCount = 0;
 
-function makeSubscribeMessage(email, subscribed) {
-    if (subscribed == true) {
-        return email + "의 문의 사항 전달이 완료되었습니다.";
-    }
-    
-    return "이메일을 입력한 뒤 신청해주세요.";
-}
+/* ========================================
+   문의하기 모달
+======================================== */
+
+const contactDialog = document.querySelector("#contact-dialog");
+const contactOpen = document.querySelector("#contact-open");
+const contactClose = document.querySelector("#contact-close");
+const contactCancel = document.querySelector("#contact-cancel");
 
 const subscribeForm = document.querySelector("#subscribe-form");
 const emailInput = document.querySelector("#email");
+const contactMessage = document.querySelector("#contact-message");
 const subscribeButton = document.querySelector("#subscribeButton");
 const subscribeMessage = document.querySelector("#subscribeMessage");
 
-function handleSubscirbe(event) {
+/* 문의하기 모달 열기 */
+contactOpen.addEventListener("click", function () {
+    contactDialog.showModal();
+    emailInput.focus();
+});
+
+/* 문의하기 모달 닫기 */
+function closeContactDialog() {
+    contactDialog.close();
+}
+
+contactClose.addEventListener("click", closeContactDialog);
+contactCancel.addEventListener("click", closeContactDialog);
+
+/* 모달 닫힌 후 초점 복구 */
+contactDialog.addEventListener("close", function () {
+    contactOpen.focus({ preventScroll: true });
+});
+
+/* 문의 내용 입력 시 오류 및 완료 상태 초기화 */
+subscribeForm.addEventListener("input", function () {
+    contactMessage.setCustomValidity("");
+
+    subscribeMessage.textContent = "";
+    subscribeMessage.classList.remove("is-success");
+
+    subscribeButton.disabled = false;
+    subscribeButton.textContent = "문의하기";
+});
+
+/* 문의하기 입력값 확인 */
+subscribeForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
-    const subscriberEmail = emailInput.value.trim();
+    const email = emailInput.value.trim();
+    const message = contactMessage.value.trim();
 
-    if (subscriberEmail === "") {
-        subscribeMessage.textContent =
-            "이메일을 입력한 뒤 신청해주세요.";
+    if (!email) {
         emailInput.focus();
         return;
     }
 
-    isSubscribed = true;
-    submitCount += 1;
+    if (!message) {
+        contactMessage.setCustomValidity(
+            "문의 내용을 입력해 주세요."
+        );
+        contactMessage.reportValidity();
+        return;
+    }
 
-    subscribeMessage.textContent = 
-        makeSubscribeMessage(subscriberEmail, isSubscribed);
+    // 시연용 문의 입력 완료 안내
+    subscribeMessage.textContent =
+        "문의 내용 입력이 완료되었습니다.";
 
     subscribeMessage.classList.add("is-success");
 
-    subscribeButton.textContent = "전달 완료";
+    subscribeButton.textContent = "입력 완료";
     subscribeButton.disabled = true;
-}
 
-subscribeForm.addEventListener("submit", handleSubscirbe);
+    // 입력 내용 초기화
+    subscribeForm.reset();
+});
 
 const themeButton = document.querySelector("#themeButton");
 
@@ -93,18 +130,23 @@ document.addEventListener("keydown", function (event) {
 const headerLinks = document.querySelectorAll(".header-nav a");
 
 
-/* WordMate 로고 클릭 시 초점 유지 */
+/* WordMate 로고 클릭 시 페이지 최상단으로 이동 */
 const headerLogo = document.querySelector(".header-logo a");
 
 headerLogo.addEventListener("click", function (event) {
-    // 브라우저의 기본 앵커 이동을 막음
     event.preventDefault();
 
-    // 주소를 서비스 소개 영역으로 변경
-    history.pushState(null, "", "#about");
+    // 주소를 메인 화면으로 변경
+    history.pushState(null, "", "#home");
 
-    // 서비스 소개 영역으로 화면 이동
-    document.querySelector("#about").scrollIntoView();
+    // 모바일 메뉴 닫기
+    setMenuOpen(false);
+
+    // 페이지 최상단으로 이동
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
 
     // 키보드 초점은 WordMate 로고에 유지
     headerLogo.focus({ preventScroll: true });
@@ -113,14 +155,13 @@ headerLogo.addEventListener("click", function (event) {
     updateActiveMenu();
 });
 
-
 /* 현재 위치 메뉴 표시 */
 /* 스크롤 위치에 따라 현재 메뉴 표시 */
 function updateActiveMenu() {
     const header = document.querySelector(".site-header");
     const position = header.getBoundingClientRect().bottom + 80;
 
-    let currentId = "about";
+    let currentId = "";
 
     /* 메뉴에 연결된 영역만 확인 */
     headerLinks.forEach(function (link) {
@@ -142,7 +183,7 @@ function updateActiveMenu() {
         document.documentElement.scrollHeight - 5;
 
     if (isAtBottom) {
-        currentId = "subscribe";
+        currentId = "faq";
     }
 
     /* 현재 메뉴 강조 및 접근성 속성 적용 */
@@ -2465,3 +2506,193 @@ if (draftDialog.open) {
     /* 진행 중이던 영어 단어 학습 복구 */
     restoreStudyDraft();
 }
+
+/* ========================================
+   메인 슬라이드 배너
+======================================== */
+
+function initMainBanner() {
+    const banner = document.querySelector("#main-banner");
+
+    if (!banner) return;
+
+    const track = banner.querySelector("#banner-slides");
+    const slides = banner.querySelectorAll(".banner-slide");
+    const dots = banner.querySelectorAll(".banner-dot");
+
+    const prevButton = banner.querySelector("#banner-prev");
+    const nextButton = banner.querySelector("#banner-next");
+
+    const bannerCount = banner.querySelector("#banner-count");
+    const bannerStatus = banner.querySelector("#banner-status");
+
+    const slideCount = slides.length;
+    const slideInterval = 5000;
+
+    if (!slideCount) return;
+
+    let currentSlide = 0;
+    let slideTimer = null;
+
+    let isHovered = false;
+    let isFocused = false;
+
+    /* 움직임 최소화 설정 확인 */
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    );
+
+    /* 배너 화면 전환 */
+    function showSlide(index, announce = false) {
+        currentSlide = (index + slideCount) % slideCount;
+
+        // 배너를 가로 방향으로 이동
+        track.style.transform =
+            `translateX(-${currentSlide * 100}%)`;
+
+        // 현재 배너 활성화 및 접근성 처리
+        slides.forEach(function (slide, i) {
+            const isActive = i === currentSlide;
+
+            slide.classList.toggle("is-active", isActive);
+            slide.setAttribute("aria-hidden", String(!isActive));
+            slide.inert = !isActive;
+        });
+
+        // 현재 배너 위치 표시
+        dots.forEach(function (dot, i) {
+            const isActive = i === currentSlide;
+
+            dot.classList.toggle("is-active", isActive);
+
+            if (isActive) {
+                dot.setAttribute("aria-current", "true");
+            } else {
+                dot.removeAttribute("aria-current");
+            }
+        });
+
+        // 현재 배너 번호 갱신
+        bannerCount.textContent =
+            `${currentSlide + 1} / ${slideCount}`;
+
+        // 사용자가 직접 전환한 경우에만 안내
+        if (announce) {
+            const title = slides[currentSlide]
+                .querySelector("h2").textContent.trim();
+
+            bannerStatus.textContent =
+                `${currentSlide + 1}번째 배너: ${title}`;
+        }
+    }
+
+    /* 자동 슬라이드 정지 */
+    function stopAutoSlide() {
+        clearInterval(slideTimer);
+        slideTimer = null;
+    }
+
+    /* 자동 슬라이드 시작 */
+    function startAutoSlide() {
+        stopAutoSlide();
+
+        if (
+            reducedMotion.matches ||
+            isHovered ||
+            isFocused ||
+            document.hidden
+        ) {
+            return;
+        }
+
+        slideTimer = setInterval(function () {
+            showSlide(currentSlide + 1);
+        }, slideInterval);
+    }
+
+    /* 이전 배너 버튼 */
+    prevButton.addEventListener("click", function () {
+        showSlide(currentSlide - 1, true);
+        startAutoSlide();
+    });
+
+    /* 다음 배너 버튼 */
+    nextButton.addEventListener("click", function () {
+        showSlide(currentSlide + 1, true);
+        startAutoSlide();
+    });
+
+    /* 배너 위치 선택 버튼 */
+    dots.forEach(function (dot) {
+        dot.addEventListener("click", function () {
+            const index = Number(dot.dataset.slide);
+
+            showSlide(index, true);
+            startAutoSlide();
+        });
+    });
+
+    /* 마우스를 올리면 자동 전환 일시정지 */
+    banner.addEventListener("mouseenter", function () {
+        isHovered = true;
+        stopAutoSlide();
+    });
+
+    /* 마우스가 벗어나면 자동 전환 재개 */
+    banner.addEventListener("mouseleave", function () {
+        isHovered = false;
+        startAutoSlide();
+    });
+
+    /* 키보드 초점이 들어오면 자동 전환 일시정지 */
+    banner.addEventListener("focusin", function () {
+        isFocused = true;
+        stopAutoSlide();
+    });
+
+    /* 키보드 초점이 벗어나면 자동 전환 재개 */
+    banner.addEventListener("focusout", function (event) {
+        if (!banner.contains(event.relatedTarget)) {
+            isFocused = false;
+            startAutoSlide();
+        }
+    });
+
+    /* 키보드 좌우 방향키로 배너 전환 */
+    banner.addEventListener("keydown", function (event) {
+        if (!event.target.closest(".banner-controls")) {
+            return;
+        }
+
+        if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            showSlide(currentSlide - 1, true);
+        }
+
+        if (event.key === "ArrowRight") {
+            event.preventDefault();
+            showSlide(currentSlide + 1, true);
+        }
+    });
+
+    /* 다른 브라우저 탭으로 이동하면 일시정지 */
+    document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+            stopAutoSlide();
+        } else {
+            startAutoSlide();
+        }
+    });
+
+    /* 움직임 최소화 설정 변경 감지 */
+    reducedMotion.addEventListener("change", function () {
+        startAutoSlide();
+    });
+
+    /* 초기 배너 설정 */
+    showSlide(0);
+    startAutoSlide();
+}
+
+/* 메인 슬라이드 배너 초기화 */
+initMainBanner();

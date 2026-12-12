@@ -25,23 +25,20 @@
     <div class="header-inner">
 
       <h1 class="header-logo">
-        <a href="#about">WordMate<span>.</span></a>
+        <a href="#home">WordMate<span>.</span></a>
       </h1>
 
       <nav id="header-nav" class="header-nav" aria-label="주요 메뉴">
         <ul>
-            <li><a href="#about">서비스 소개</a></li>
-            <li><a href="#features">기능 소개</a></li>
-            <li><a href="#steps">이용 방법</a></li>
-            <li><a href="#learning-flow">학습 설정</a></li>
-            <li><a href="#my-learning-settings">내 학습 설정</a></li>
-            <li><a href="#word-learning">오늘의 단어</a></li>
-            <li><a href="#mini-test">미니 테스트</a></li>
-            <li><a href="#study-search">스터디 탐색</a></li>
-            <li><a href="#faq">자주 묻는 질문</a></li>
-            <li><a href="#subscribe">문의하기</a></li>
+          <li><a href="#about">서비스 소개</a></li>
+          <li><a href="#learning-flow">학습 설정</a></li>
+          <li><a href="#my-learning-settings">내 학습 설정</a></li>
+          <li><a href="#word-learning">오늘의 단어</a></li>
+          <li><a href="#mini-test">미니 테스트</a></li>
+          <li><a href="#study-search">스터디 탐색</a></li>
+          <li><a href="#faq">자주 묻는 질문</a></li>
         </ul>
-    </nav>
+      </nav>
 
       <div class="header-actions">
         <button id="themeButton" class="header-theme-button"
@@ -61,7 +58,146 @@
     </div>
   </header>
 
-  <main>
+  <main id="home">
+    <!-- 메인 슬라이드 배너 -->
+    <section id="main-banner"
+      class="main-banner"
+      aria-label="WordMate 주요 기능 소개"
+      aria-roledescription="캐러셀">
+
+      <div class="banner-viewport">
+        <!-- 배너 슬라이드 영역 -->
+        <div id="banner-slides" class="banner-slides">
+
+          <!-- 배너 01. 오늘의 단어 -->
+          <div class="banner-slide is-active"
+            role="group"
+            aria-roledescription="슬라이드"
+            aria-label="1 / 3">
+
+            <div class="banner-content">
+              <span class="banner-label">
+                DAILY VOCABULARY
+              </span>
+
+              <h2>
+                하루의 작은 시작,<br>
+                오늘의 영어 단어
+              </h2>
+
+              <p>
+                나에게 맞는 단어 개수와 난이도로
+                꾸준한 영어 학습을 시작해 보세요.
+              </p>
+
+              <a href="#learning-flow" class="banner-link">
+                학습 시작하기 →
+              </a>
+            </div>
+
+            <div class="banner-image">
+              <img src="assets/images/banner-words.png" alt="영어 단어 학습 모습">
+            </div>
+
+          </div>
+
+          <!-- 배너 02. 미니 테스트 -->
+          <div class="banner-slide"
+            role="group"
+            aria-roledescription="슬라이드"
+            aria-label="2 / 3"
+            aria-hidden="true"
+            inert>
+            <div class="banner-content">
+              <span class="banner-label">
+                MINI TEST
+              </span>
+
+              <h2>
+                오늘 학습한 단어,<br>
+                얼마나 기억하고 있나요?
+              </h2>
+
+              <p>
+                미니 테스트로 학습한 내용을 점검하고
+                틀린 단어를 다시 확인해 보세요.
+              </p>
+
+              <a href="#mini-test" class="banner-link">
+                미니 테스트 시작하기 →
+              </a>
+            </div>
+
+            <div class="banner-image">
+              <img src="assets/images/banner-test.png" alt="영어 단어 테스트 문제를 푸는 모습">
+            </div>
+
+          </div>
+
+          <!-- 배너 03. 스터디 탐색 -->
+          <div class="banner-slide"
+            role="group"
+            aria-roledescription="슬라이드"
+            aria-label="3 / 3"
+            aria-hidden="true"
+            inert>
+
+            <div class="banner-content">
+              <span class="banner-label">
+                STUDY TOGETHER
+              </span>
+
+              <h2>
+                혼자보다 즐겁게,<br>
+                함께하는 영어 공부
+              </h2>
+
+              <p>
+                나에게 맞는 스터디를 찾아
+                함께 성장해 보세요.
+              </p>
+
+              <a href="#study-search" class="banner-link">
+                스터디 탐색하기 →
+              </a>
+            </div>
+
+            <div class="banner-image">
+              <img src="assets/images/banner-study.png" alt="함께 영어를 공부하는 스터디 그룹">
+            </div>
+          </div>
+        </div>
+
+        <!-- 배너 조작 버튼 -->
+        <div class="banner-controls">
+
+          <!-- 이전 배너 -->
+          <button id="banner-prev" class="banner-arrow" type="button" aria-label="이전 배너" aria-controls="banner-slides">
+            <span aria-hidden="true">‹</span>
+          </button>
+
+          <!-- 배너 위치 표시 및 선택 -->
+          <div class="banner-indicators" role="group" aria-label="배너 선택">
+            <button class="banner-dot is-active" type="button" data-slide="0" aria-label="오늘의 단어 배너" aria-current="true"></button>
+            <button class="banner-dot" type="button" data-slide="1" aria-label="미니 테스트 배너"></button>
+            <button class="banner-dot" type="button" data-slide="2" aria-label="스터디 탐색 배너"></button>
+          </div>
+
+          <!-- 현재 배너 번호 -->
+          <span id="banner-count" class="banner-count">
+              1 / 3
+          </span>
+
+          <!-- 다음 배너 -->
+          <button id="banner-next" class="banner-arrow" type="button" aria-label="다음 배너" aria-controls="banner-slides">
+            <span aria-hidden="true">›</span>
+          </button>
+        </div>
+      </div>
+      <!-- 스크린 리더용 배너 변경 안내 -->
+      <p id="banner-status" class="banner-status" role="status" aria-live="polite"></p>
+    </section>
+
     <section id="about">
       <h2 tabindex="-1">서비스 소개</h2>
       <h3>나만의 속도로 학습하고, 함께 성장하는 영어 학습 서비스</h3>
@@ -74,111 +210,7 @@
       <p>WordMate와 함께 자신만의 학습 속도를 유지하며 꾸준한 영어 학습 습관을 만들어 보세요.</p>
 
     </section>
-
-    <section id="features">
-      <h2>기능 소개</h2>
-
-      <div class="tabs" role="tablist" aria-label="기능 선택">
-        <button 
-          id="tab-words" 
-          class="tab is-active" 
-          type="button" 
-          role="tab"
-          aria-selected="true"
-          aria-controls="feature-words"
-          tabindex="0"
-          data-target="feature-words">
-          오늘의 단어
-        </button>
-
-        <button
-          id="tab-test"
-          class="tab"
-          type="button"
-          role="tab"
-          aria-selected="false"
-          aria-controls="feature-test"
-          tabindex="0"
-          data-target="feature-test">
-          미니 테스트
-        </button>
-
-        <button
-          id="tab-study"
-          class="tab"
-          type="button"
-          role="tab"
-          aria-selected="false"
-          aria-controls="feature-study"
-          tabindex="0"
-          data-target="feature-study">
-          스터디
-        </button>
-      </div>
-
-      <div
-        id="feature-words"
-        class="panel is-active"
-        role="tabpanel"
-        aria-labelledby="tab-words">
-        <h3>오늘의 단어</h3>
-        <p>학습할 단어 개수와 난이도를 직접 설정하고, 영어 단어의 뜻과 예문을 확인하며 학습할 수 있습니다.</p>
-
-        <a href="#word-learning" class="learning-link">
-          오늘의 단어 학습하기
-        </a>
-      </div>
-
-      <div
-        id="feature-test"
-        class="panel"
-        role="tabpanel"
-        aria-labelledby="tab-test"
-        hidden>
-        <h3>미니 테스트</h3>
-        <p>원하는 난이도와 문제 개수를 설정하거나 학습한 단어를 바탕으로 미니 테스트를 진행합니다.</p>
-
-        <a href="#mini-test" class="learning-link">
-          미니 테스트 시작하기
-        </a>
-      </div>
-
-      <div
-        id="feature-study"
-        class="panel"
-        role="tabpanel"
-        aria-labelledby="tab-study"
-        hidden>
-        <h3>스터디</h3>
-        <p>지역, 난이도, 학습 방식과 모집 상태에 맞는 스터디를 찾아보세요.</p>
-      
-        <a class="learning-link" href="#study-search">스터디 탐색하기</a>
-      </div>
-    </section>
     
-    <section id="steps">
-      <h2 tabindex="-1">이용 방법</h2>
-
-      <ol class="steps-list">
-        <li>
-          <strong>학습 설정하기</strong>
-          <p>학습할 단어 개수와 난이도, 예문 학습 여부를 선택합니다.</p>
-        </li>
-        <li>
-          <strong>오늘의 단어 학습하기</strong>
-          <p>설정한 조건에 따라 영어 단어를 학습합니다.</p>
-        </li>
-        <li>
-          <strong>미니 테스트 진행하기</strong>
-          <p>학습한 단어를 바탕으로 미니 테스트를 진행하고 학습한 내용을 점검합니다.</p>
-        </li>
-        <li>
-          <strong>스터디 탐색하기</strong>
-          <p>다양한 스터디를 살펴보고 자신에게 맞는 스터디를 찾아봅니다.</p>
-        </li>
-      </ol>
-    </section>
-
     <!-- 영어 단어 학습 설정 -->
     <section id="learning-flow" class="learning-flow">
 
@@ -978,6 +1010,38 @@
         </div>
         <div class="accordion-item">
           <h3 class="accordion-heading">
+            <button type="button" class="accordion-trigger" id="faq-question-guide" aria-expanded="false" aria-controls="faq-answer-guide">
+              WordMate는 어떻게 이용하나요?
+              <span class="accordion-icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+
+          <div class="accordion-panel"
+            id="faq-answer-guide"
+            hidden>
+
+            <ol class="steps-list">
+              <li>
+                <strong>학습 설정하기</strong>
+                <p>학습할 단어 개수와 난이도, 예문 학습 여부를 선택합니다.</p>
+              </li>
+              <li>
+                <strong>오늘의 단어 학습하기</strong>
+                <p>설정한 조건에 따라 영어 단어를 학습합니다.</p>
+              </li>
+              <li>
+                <strong>미니 테스트 진행하기</strong>
+                <p>학습한 단어를 바탕으로 미니 테스트를 진행하고 학습한 내용을 점검합니다.</p>
+              </li>
+              <li>
+                <strong>스터디 탐색하기</strong>
+                <p>다양한 스터디를 살펴보고 자신에게 맞는 스터디를 찾아봅니다.</p>
+              </li>
+            </ol>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <h3 class="accordion-heading">
             <button type="button" class="accordion-trigger" id="faq-question-2"
                     aria-expanded="false" aria-controls="faq-answer-2">
               단어 난이도는 어떻게 선택하나요?
@@ -1038,25 +1102,121 @@
         </div>
       </div>
     </section>
-
-    <section id="subscribe" class="subscribe-card">
-      <h2>문의 사항</h2>
-      <form id="subscribe-form">
-        <label for="email">이메일</label>
-        <input type="email" id="email" name="email">
-        <button id="subscribeButton" type="submit">문의 사항 전달하기</button>
-      </form>
-
-      <p id="subscribeMessage" aria-live="polite">
-        이메일을 입력한 뒤 신청해주세요.
-      </p>
-      
-    </section>
   </main>
 
-  <footer>
-    <small>© 2026 영어 학습 서비스</small>
+  <!-- 푸터 -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-content">
+        <!-- 서비스 소개 -->
+        <div class="footer-brand">
+          <a href="#home" class="footer-logo">
+            WordMate<span>.</span>
+          </a>
+
+          <p>
+            나만의 속도로 학습하고,<br>
+            함께 성장하는 영어 학습 서비스
+          </p>
+        </div>
+
+        <!-- 주요 서비스 -->
+        <div class="footer-group footer-services">
+          <h3>서비스</h3>
+          <ul>
+            <li><a href="#learning-flow">학습 설정</a></li>
+            <li><a href="#my-learning-settings">내 학습 설정</a></li>
+            <li><a href="#word-learning">오늘의 단어</a></li>
+            <li><a href="#mini-test">미니 테스트</a></li>
+            <li><a href="#study-search">스터디 탐색</a></li>
+          </ul>
+        </div>
+
+        <!-- 고객 지원 -->
+        <div class="footer-group">
+          <h3>고객 지원</h3>
+          <ul>
+            <li><a href="#about">서비스 소개</a></li>
+            <li><a href="#faq">자주 묻는 질문</a></li>
+            <li>
+              <button id="contact-open"
+                      class="footer-link"
+                      type="button">
+                문의하기
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 저작권 안내 -->
+      <div class="footer-bottom">
+        <small>© 2026 WordMate. All rights reserved.</small>
+      </div>
+    </div>
+
   </footer>
+
+  <!-- 문의하기 모달 -->
+  <dialog id="contact-dialog"
+          class="modal"
+          aria-labelledby="contact-title"
+          aria-describedby="contact-description">
+
+    <div class="contact-header">
+      <h3 id="contact-title">문의하기</h3>
+
+      <button id="contact-close"
+              class="contact-close"
+              type="button"
+              aria-label="문의하기 닫기">
+        ×
+      </button>
+    </div>
+
+    <p id="contact-description">
+      WordMate 이용 중 궁금한 점이나 개선 의견을 남겨주세요.
+    </p>
+
+    <form id="subscribe-form">
+
+      <div class="contact-field">
+        <label for="email">이메일</label>
+        <input type="email"
+              id="email"
+              name="email"
+              placeholder="example@email.com"
+              required
+              autofocus>
+      </div>
+
+      <div class="contact-field">
+        <label for="contact-message">문의 내용</label>
+        <textarea id="contact-message"
+                  name="message"
+                  rows="5"
+                  maxlength="1000"
+                  placeholder="문의하실 내용을 입력해 주세요."
+                  required></textarea>
+      </div>
+
+      <p id="subscribeMessage"
+        role="status"
+        aria-live="polite"></p>
+
+      <div class="dialog-actions">
+        <button id="contact-cancel"
+                class="button-secondary"
+                type="button">
+          취소
+        </button>
+
+        <button id="subscribeButton" type="submit">
+          문의하기
+        </button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- 작성 상태 복구 모달 -->
   <dialog id="draft-dialog"
